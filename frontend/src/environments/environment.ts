@@ -4,6 +4,6 @@ export const environment = {
   production: true,
   supabaseUrl: 'https://jtsijtlkxbuvjfemebut.supabase.co',
   /** Clave pública: "publishable" (sb_publishable_…) o la "anon" antigua. Nunca la service_role. */
-  supabaseKey: 'TU-CLAVE-PUBLICA',
+  supabaseKey: 'sb_publishable_4MsLMk1xeng_HsWHJluPhA_bJhuB8PT',
   apiUrl: 'https://TU-API/api',
 };
