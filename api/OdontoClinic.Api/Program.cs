@@ -15,6 +15,9 @@ QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false); // no anunciar el servidor
 
+// Producción sin registros: ni consola, ni archivo, ni Visor de eventos de Windows (datos clínicos).
+if (!builder.Environment.IsDevelopment()) builder.Logging.ClearProviders();
+
 var conexion = builder.Configuration.GetConnectionString("Supabase");
 if (string.IsNullOrWhiteSpace(conexion))
     throw new InvalidOperationException("Falta ConnectionStrings:Supabase (ver README).");
@@ -47,8 +50,10 @@ builder.Services.AddRateLimiter(o =>
 });
 
 var origenes = builder.Configuration.GetSection("Cors:Origenes").Get<string[]>() ?? ["http://localhost:4200"];
+// Admite también comodines de subdominio, por ejemplo "https://*.vercel.app".
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithOrigins(origenes)
+    .SetIsOriginAllowedToAllowWildcardSubdomains()
     .AllowAnyHeader()
     .AllowAnyMethod()
     .WithExposedHeaders("Content-Disposition")));

@@ -3,4 +3,8 @@ import { appConfig } from './app/app.config';
 import { App } from './app/app';
 
 bootstrapApplication(App, appConfig)
-  .catch((err) => console.error(err));
+  .catch(() => {
+    const p = document.createElement('p');
+    p.textContent = 'No se pudo iniciar OdontoClinic. Recarga la página.';
+    document.body.replaceChildren(p);
+  });
