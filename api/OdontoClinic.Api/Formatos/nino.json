@@ -1,0 +1,4016 @@
+{
+  "id": "nino",
+  "nombre": "Historia clínica del niño",
+  "tituloPdf": "HISTORIA CLÍNICA DEL NIÑO",
+  "detalle": "Anamnesis por sistemas, examen clínico, odontograma, índices, dieta, riesgo de caries, comportamiento, análisis de modelos, diagnóstico, plan y evolución",
+  "codigo": "F-PROD-01.02.V1",
+  "paginas": 20,
+  "secciones": [
+    {
+      "id": "apertura",
+      "titulo": "Datos de la historia",
+      "pagina": 1,
+      "campos": [
+        {
+          "id": "fecha_registro",
+          "label": "Fecha de registro",
+          "tipo": "fecha",
+          "requerido": true
+        },
+        {
+          "id": "hora_registro",
+          "label": "Hora",
+          "tipo": "hora"
+        },
+        {
+          "id": "operador",
+          "label": "Nombre del operador",
+          "tipo": "texto",
+          "requerido": true
+        },
+        {
+          "id": "tipo",
+          "label": "Tipo de HC",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "integral",
+              "texto": "Tratamiento integral"
+            },
+            {
+              "id": "especifico",
+              "texto": "Tratamiento específico"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riesgo",
+      "titulo": "Riesgo",
+      "pagina": 1,
+      "campos": [
+        {
+          "id": "sistemico",
+          "label": "Riesgo sistémico",
+          "tipo": "texto"
+        },
+        {
+          "id": "caries",
+          "label": "Riesgo de caries",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "filiacion",
+      "titulo": "Filiación",
+      "grupo": "Anamnesis",
+      "pagina": 1,
+      "campos": [
+        {
+          "id": "apellidos",
+          "label": "Apellidos",
+          "tipo": "texto",
+          "requerido": true
+        },
+        {
+          "id": "nombres",
+          "label": "Nombres",
+          "tipo": "texto",
+          "requerido": true
+        },
+        {
+          "id": "dni",
+          "label": "DNI / documento de identidad",
+          "tipo": "texto",
+          "requerido": true,
+          "placeholder": "8 dígitos o N° de carné de extranjería"
+        },
+        {
+          "id": "fecha_nacimiento",
+          "label": "Fecha de nacimiento",
+          "tipo": "fecha",
+          "requerido": true
+        },
+        {
+          "id": "edad",
+          "label": "Edad",
+          "tipo": "edad",
+          "desde": "fecha_nacimiento"
+        },
+        {
+          "id": "apelativo",
+          "label": "Apelativo",
+          "tipo": "texto"
+        },
+        {
+          "id": "sexo",
+          "label": "Sexo",
+          "tipo": "opcion",
+          "requerido": true,
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "M",
+              "texto": "Masculino",
+              "pdf": "Masculino"
+            },
+            {
+              "id": "F",
+              "texto": "Femenino",
+              "pdf": "Femenino"
+            }
+          ]
+        },
+        {
+          "id": "domicilio",
+          "label": "Domicilio",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "celular",
+          "label": "Teléfono",
+          "tipo": "tel"
+        },
+        {
+          "id": "colegio",
+          "label": "Colegio",
+          "tipo": "texto"
+        },
+        {
+          "id": "grado",
+          "label": "Grado",
+          "tipo": "texto"
+        },
+        {
+          "id": "hermanos",
+          "label": "N° de hermanos",
+          "tipo": "numero"
+        },
+        {
+          "id": "orden",
+          "label": "Orden que ocupa",
+          "tipo": "numero"
+        },
+        {
+          "id": "informante",
+          "label": "Informante",
+          "tipo": "texto"
+        },
+        {
+          "id": "nombre_padre",
+          "label": "Nombre del padre",
+          "tipo": "texto"
+        },
+        {
+          "id": "lugar_nacimiento",
+          "label": "Lugar de nacimiento",
+          "tipo": "texto"
+        },
+        {
+          "id": "referencia",
+          "label": "Referencia",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "motivo",
+      "titulo": "Motivo de consulta",
+      "grupo": "Anamnesis",
+      "pagina": 1,
+      "campos": [
+        {
+          "id": "motivo",
+          "label": "Motivo de consulta",
+          "tipo": "area",
+          "requerido": true
+        }
+      ]
+    },
+    {
+      "id": "gestacion",
+      "titulo": "A. En la etapa de gestación",
+      "grupo": "Antecedentes personales",
+      "pagina": 1,
+      "campos": [
+        {
+          "id": "edad_madre",
+          "label": "1. Edad de la madre",
+          "tipo": "numero"
+        },
+        {
+          "id": "edad_padre",
+          "label": "1. Edad del padre",
+          "tipo": "numero"
+        },
+        {
+          "id": "embarazos",
+          "label": "2. ¿Cuántos embarazos ha tenido?",
+          "tipo": "numero"
+        },
+        {
+          "id": "abortos",
+          "label": "3. Abortos",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "problema",
+          "label": "4. ¿Tuvo algún problema durante el embarazo?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "problema_cual",
+          "label": "4. ¿Cuál?",
+          "tipo": "texto"
+        },
+        {
+          "id": "momento",
+          "label": "5. ¿En qué momento de la gestación (edad del feto)?",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "medicamentos",
+          "label": "6. ¿Tomó medicamentos?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "medicamentos_cual",
+          "label": "6. ¿Cuáles?",
+          "tipo": "texto"
+        },
+        {
+          "id": "vitaminas",
+          "label": "7. ¿Tomó vitaminas?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "vitaminas_cual",
+          "label": "7. ¿Cuáles?",
+          "tipo": "texto"
+        },
+        {
+          "id": "fluor",
+          "label": "8. ¿Tomó flúor?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "fluor_cual",
+          "label": "8. Detalle",
+          "tipo": "texto"
+        },
+        {
+          "id": "emocional",
+          "label": "9. ¿Problema emocional?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "emocional_cual",
+          "label": "9. Detalle",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "parto",
+      "titulo": "B. Del parto",
+      "grupo": "Antecedentes personales",
+      "pagina": 1,
+      "campos": [
+        {
+          "id": "tipo",
+          "label": "10. Tipo de parto",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "normal",
+              "texto": "Normal"
+            },
+            {
+              "id": "cesarea",
+              "texto": "Cesárea"
+            }
+          ]
+        },
+        {
+          "id": "complicaciones",
+          "label": "11. ¿Complicaciones en el parto?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "complicaciones_cual",
+          "label": "11. ¿Cuál?",
+          "tipo": "texto"
+        },
+        {
+          "id": "termino",
+          "label": "12. ¿El parto fue al término?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "causa",
+          "label": "12. Causa",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "lactancia",
+      "titulo": "C. De la lactancia",
+      "grupo": "Antecedentes personales",
+      "pagina": 1,
+      "campos": [
+        {
+          "id": "amamanto",
+          "label": "13. ¿Amamantó a su hijo(a)?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "amamanto_tiempo",
+          "label": "13. ¿Cuánto tiempo?",
+          "tipo": "texto"
+        },
+        {
+          "id": "amamanto_causa",
+          "label": "13. De no haberlo hecho, ¿por qué causa?",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "biberon",
+          "label": "14. ¿Usó biberón?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "biberon_tiempo",
+          "label": "14. ¿Cuánto tiempo?",
+          "tipo": "texto"
+        },
+        {
+          "id": "azucar_biberon",
+          "label": "15. ¿Le puso azúcar al biberón?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "destete",
+          "label": "16. ¿En qué forma se realizó el destete?",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "pausada",
+              "texto": "Pausada"
+            },
+            {
+              "id": "subita",
+              "texto": "Súbita"
+            }
+          ]
+        },
+        {
+          "id": "posicion_madre",
+          "label": "17. ¿En qué posición lo amamantó la madre?",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "acostada",
+              "texto": "Acostada"
+            },
+            {
+              "id": "sentada",
+              "texto": "Sentada"
+            }
+          ]
+        },
+        {
+          "id": "posicion_bebe",
+          "label": "18. ¿Y el bebé?",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "horizontal",
+              "texto": "Horizontal"
+            },
+            {
+              "id": "semiacostado",
+              "texto": "Semiacostado"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salud",
+      "titulo": "D. De la salud del niño",
+      "grupo": "Antecedentes personales",
+      "pagina": 1,
+      "campos": [
+        {
+          "id": "salud",
+          "label": "19. ¿Cómo ha sido la salud de su hijo(a)?",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "buena",
+              "texto": "Buena"
+            },
+            {
+              "id": "regular",
+              "texto": "Regular"
+            },
+            {
+              "id": "mala",
+              "texto": "Mala"
+            }
+          ]
+        },
+        {
+          "id": "enfermedades",
+          "label": "20. ¿Qué enfermedades específicas de la infancia ha padecido?",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "enfermedades_otras",
+          "label": "20. Otras",
+          "tipo": "texto"
+        },
+        {
+          "id": "control_medico",
+          "label": "21. ¿Está en control con su médico?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "ultima_visita",
+          "label": "22. ¿Cuándo fue la última visita?",
+          "tipo": "texto"
+        },
+        {
+          "id": "motivo_visita",
+          "label": "22. ¿Por qué motivo?",
+          "tipo": "texto"
+        },
+        {
+          "id": "hospitalizacion",
+          "label": "37. ¿Ha sufrido hospitalización?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "hospitalizacion_motivo",
+          "label": "38. ¿Por qué motivo?",
+          "tipo": "texto"
+        },
+        {
+          "id": "hospitalizacion_tiempo",
+          "label": "38. ¿Cuánto tiempo estuvo hospitalizado?",
+          "tipo": "texto"
+        },
+        {
+          "id": "accidente",
+          "label": "39. ¿Ha sufrido algún accidente?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "accidente_cual",
+          "label": "39. ¿Cuál?",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "inmunologico",
+      "titulo": "E. Del sistema inmunológico",
+      "grupo": "Antecedentes personales",
+      "pagina": 1,
+      "campos": [
+        {
+          "id": "reacciones",
+          "label": "41. ¿Ha tenido reacciones alérgicas?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "reacciones_como",
+          "label": "41. ¿Cómo se han manifestado?",
+          "tipo": "texto"
+        },
+        {
+          "id": "ocasionado",
+          "label": "42. ¿Qué las ha ocasionado?",
+          "tipo": "texto"
+        },
+        {
+          "id": "medicamentos",
+          "label": "42. Medicamentos",
+          "tipo": "texto"
+        },
+        {
+          "id": "alimentos",
+          "label": "42. Alimentos",
+          "tipo": "texto"
+        },
+        {
+          "id": "otros",
+          "label": "42. Otros",
+          "tipo": "texto"
+        },
+        {
+          "id": "asma",
+          "label": "43. ¿Ha tenido asma?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "asma_controlada",
+          "label": "44. ¿Está controlada?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "alergias_familia",
+          "label": "45. ¿Se han presentado manifestaciones alérgicas en padres o familiares?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "alergias_familia_cuales",
+          "label": "45. ¿Cuáles?",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "respiratorio",
+      "titulo": "F. Del sistema respiratorio",
+      "grupo": "Antecedentes personales",
+      "pagina": 2,
+      "campos": [
+        {
+          "id": "problemas",
+          "label": "46. ¿Tiene problemas respiratorios?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "problemas_cuales",
+          "label": "46. ¿Cuáles?",
+          "tipo": "texto"
+        },
+        {
+          "id": "resfria",
+          "label": "47. ¿Se resfría con frecuencia?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "bronquitis",
+          "label": "48. ¿Bronquitis a repetición?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "amigdalas",
+          "label": "49. ¿Amígdalas hipertróficas?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "adenoides",
+          "label": "50. ¿Adenoides hipertróficas?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "ronquidos",
+          "label": "51. ¿Presenta ronquidos?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "boca_abierta",
+          "label": "52. ¿Respira con la boca abierta?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "otros",
+          "label": "Otros",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "cardiovascular",
+      "titulo": "G. Del sistema cardiovascular",
+      "grupo": "Antecedentes personales",
+      "pagina": 2,
+      "campos": [
+        {
+          "id": "cardiopatia",
+          "label": "53. Historia de cardiopatía congénita",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "soplos",
+          "label": "54. Soplos cardiacos",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "fiebre_reumatica",
+          "label": "55. Fiebre reumática",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "endocarditis",
+          "label": "56. Endocarditis bacteriana",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "otras",
+          "label": "57. Otras",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "hematologico",
+      "titulo": "H. Del sistema hematológico",
+      "grupo": "Antecedentes personales",
+      "pagina": 2,
+      "campos": [
+        {
+          "id": "anemias",
+          "label": "58. ¿Ha sufrido el niño de anemias?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "anemias_tipo",
+          "label": "58. ¿Qué tipo?",
+          "tipo": "texto"
+        },
+        {
+          "id": "hemorragia_nasal",
+          "label": "59. ¿Hemorragia nasal espontánea?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "manchas",
+          "label": "60. ¿Le aparecen manchas rojas en la piel?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí",
+              "pdf": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No",
+              "pdf": "No"
+            }
+          ]
+        },
+        {
+          "id": "manchas_extensas",
+          "label": "60. ¿Extensas?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "manchas_donde",
+          "label": "60. ¿En qué parte del cuerpo?",
+          "tipo": "texto"
+        },
+        {
+          "id": "sangra",
+          "label": "61. ¿Sangra su niño con facilidad?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "hemofilicos",
+          "label": "62. Antecedentes hemofílicos en la familia",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neurologico",
+      "titulo": "I. Del sistema neurológico",
+      "grupo": "Antecedentes personales",
+      "pagina": 2,
+      "campos": [
+        {
+          "id": "lenguaje",
+          "label": "63. Trastornos del lenguaje",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "lenguaje_tipo",
+          "label": "63. Tipo de trastorno",
+          "tipo": "multiple",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "tartamudez",
+              "texto": "Tartamudez"
+            },
+            {
+              "id": "articulacion",
+              "texto": "Articulación"
+            },
+            {
+              "id": "coherencia",
+              "texto": "Coherencia"
+            },
+            {
+              "id": "comprension",
+              "texto": "Comprensión"
+            }
+          ]
+        },
+        {
+          "id": "coordinacion",
+          "label": "64. ¿Problemas de coordinación motora?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "equilibrio",
+          "label": "65. ¿Falta de equilibrio?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "caminar",
+          "label": "66. ¿Problemas al caminar?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "convulsivos",
+          "label": "67. ¿Estados convulsivos?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "convulsivos_frecuencia",
+          "label": "67. Frecuencia",
+          "tipo": "texto"
+        },
+        {
+          "id": "convulsivos_asociados",
+          "label": "67. Asociados a",
+          "tipo": "multiple",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "fiebre",
+              "texto": "Fiebre alta"
+            },
+            {
+              "id": "epilepsia",
+              "texto": "Epilepsia"
+            },
+            {
+              "id": "cefaleas",
+              "texto": "Cefaleas"
+            },
+            {
+              "id": "paralisis",
+              "texto": "Parálisis cerebral"
+            },
+            {
+              "id": "retardo",
+              "texto": "Retardo mental"
+            }
+          ]
+        },
+        {
+          "id": "atencion",
+          "label": "68. Deficiencia en la atención",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "conducta_social",
+          "label": "69. Trastornos de la conducta social",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "psicomotor",
+      "titulo": "J. Desarrollo psicomotor (edad)",
+      "grupo": "Antecedentes personales",
+      "pagina": 2,
+      "campos": [
+        {
+          "id": "gatear",
+          "label": "70. ¿Comenzó a gatear?",
+          "tipo": "texto"
+        },
+        {
+          "id": "de_pie",
+          "label": "71. ¿Se sostuvo de pie?",
+          "tipo": "texto"
+        },
+        {
+          "id": "camino",
+          "label": "72. ¿Caminó?",
+          "tipo": "texto"
+        },
+        {
+          "id": "palabras",
+          "label": "73. ¿Pronunció las primeras palabras?",
+          "tipo": "texto"
+        },
+        {
+          "id": "hablo",
+          "label": "74. ¿Habló?",
+          "tipo": "texto"
+        },
+        {
+          "id": "esfinteres",
+          "label": "75. ¿A qué edad controló los esfínteres?",
+          "tipo": "texto"
+        },
+        {
+          "id": "primer_diente",
+          "label": "76. ¿A qué edad le salió el primer diente?",
+          "tipo": "texto"
+        },
+        {
+          "id": "molestia",
+          "label": "77. ¿Tuvo alguna molestia?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "molestia_tipo",
+          "label": "77. Tipo de molestia",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "local",
+              "texto": "Local"
+            },
+            {
+              "id": "general",
+              "texto": "General"
+            }
+          ]
+        },
+        {
+          "id": "molestia_cual",
+          "label": "77. ¿Cuál?",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "habitos",
+      "titulo": "K. Hábitos",
+      "grupo": "Antecedentes personales",
+      "pagina": 2,
+      "campos": [
+        {
+          "id": "dedo",
+          "label": "78. ¿Succionó dedo?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "dedo_cual",
+          "label": "78. ¿Cuál?",
+          "tipo": "texto"
+        },
+        {
+          "id": "dedo_momento",
+          "label": "78. ¿En qué momento?",
+          "tipo": "texto"
+        },
+        {
+          "id": "dedo_tiempo",
+          "label": "78. ¿Cuánto tiempo?",
+          "tipo": "texto"
+        },
+        {
+          "id": "biberon",
+          "label": "79. ¿Tomó biberón?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "chupon",
+          "label": "80. ¿Usó chupón?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "chupon_todavia",
+          "label": "80. ¿Lo usa todavía?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "chupon_momento",
+          "label": "80. ¿En qué momento?",
+          "tipo": "texto"
+        },
+        {
+          "id": "labios",
+          "label": "81. ¿Succiona los labios?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "labios_muerde",
+          "label": "81. ¿Los muerde?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "unas",
+          "label": "82. ¿Se muerde las uñas?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "unas_frecuencia",
+          "label": "82. ¿Con qué frecuencia?",
+          "tipo": "texto"
+        },
+        {
+          "id": "carrillos",
+          "label": "83. ¿Se muerde los carrillos?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "mandibula",
+          "label": "84. ¿Amanece con dolor en la mandíbula?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "lengua",
+          "label": "85. ¿Succiona la lengua?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "rechina",
+          "label": "86. ¿Rechina los dientes?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "rechina_cuando",
+          "label": "86. ¿Cuándo?",
+          "tipo": "multiple",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "dia",
+              "texto": "De día"
+            },
+            {
+              "id": "noche",
+              "texto": "De noche"
+            }
+          ]
+        },
+        {
+          "id": "conducta",
+          "label": "87. ¿Cuál ha sido la conducta de ustedes para controlar estos hábitos?",
+          "tipo": "multiple",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "aparatos",
+              "texto": "Colocarle aparatos"
+            },
+            {
+              "id": "amargas",
+              "texto": "Sustancias amargas"
+            },
+            {
+              "id": "castigo",
+              "texto": "Castigo"
+            },
+            {
+              "id": "ridiculizarlo",
+              "texto": "Ridiculizarlo"
+            },
+            {
+              "id": "comparar",
+              "texto": "Comparar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salud_bucal",
+      "titulo": "II. De la salud bucal",
+      "grupo": "Antecedentes personales",
+      "pagina": 2,
+      "campos": [
+        {
+          "id": "cepillado",
+          "label": "88. ¿Cuántas veces se cepilla los dientes el niño?",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "pasta",
+          "label": "89. ¿Con qué pasta dental se cepilla el niño(a)?",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "anestesia",
+          "label": "90. ¿Le han colocado anestesia local a su niño(a)?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "reaccion",
+          "label": "91. ¿Sufrió alguna reacción alérgica?",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "reaccion_forma",
+          "label": "91. De haber reaccionado, ¿en qué forma se manifestó?",
+          "tipo": "texto",
+          "ancho": "completo"
+        }
+      ]
+    },
+    {
+      "id": "resumen",
+      "titulo": "Resumen de entrevista",
+      "grupo": "Anamnesis",
+      "pagina": 2,
+      "campos": [
+        {
+          "id": "resumen",
+          "label": "Resumen de entrevista",
+          "tipo": "area"
+        }
+      ]
+    },
+    {
+      "id": "examen_fisico",
+      "titulo": "Examen físico general",
+      "grupo": "Examen clínico",
+      "pagina": 3,
+      "campos": [
+        {
+          "id": "ectoscopia",
+          "label": "Ectoscopía",
+          "tipo": "texto"
+        },
+        {
+          "id": "peso",
+          "label": "Peso (kg)",
+          "tipo": "numero"
+        },
+        {
+          "id": "talla",
+          "label": "Talla (cm)",
+          "tipo": "numero"
+        },
+        {
+          "id": "piel",
+          "label": "Piel y anexos",
+          "tipo": "texto"
+        },
+        {
+          "id": "tcs",
+          "label": "Tejido celular subcutáneo",
+          "tipo": "texto"
+        },
+        {
+          "id": "presion_arterial",
+          "label": "Presión arterial",
+          "tipo": "texto"
+        },
+        {
+          "id": "respiracion",
+          "label": "Frecuencia respiratoria",
+          "tipo": "numero"
+        },
+        {
+          "id": "temperatura",
+          "label": "Temperatura",
+          "tipo": "numero"
+        },
+        {
+          "id": "pulso",
+          "label": "Pulso",
+          "tipo": "numero"
+        }
+      ]
+    },
+    {
+      "id": "extraoral",
+      "titulo": "Examen estomatológico extraoral",
+      "grupo": "Examen clínico",
+      "pagina": 3,
+      "campos": [
+        {
+          "id": "craneo",
+          "label": "Forma de cráneo",
+          "tipo": "texto"
+        },
+        {
+          "id": "cara",
+          "label": "Forma de cara",
+          "tipo": "texto"
+        },
+        {
+          "id": "atm",
+          "label": "A.T.M.",
+          "tipo": "texto"
+        },
+        {
+          "id": "cuello",
+          "label": "Cuello",
+          "tipo": "texto"
+        },
+        {
+          "id": "perfil_ap",
+          "label": "Perfil anteroposterior",
+          "tipo": "texto"
+        },
+        {
+          "id": "perfil_vertical",
+          "label": "Perfil vertical",
+          "tipo": "texto"
+        },
+        {
+          "id": "deglucion",
+          "label": "Función: deglución",
+          "tipo": "texto"
+        },
+        {
+          "id": "respiracion",
+          "label": "Función: respiración",
+          "tipo": "texto"
+        },
+        {
+          "id": "fonacion",
+          "label": "Función: fonación",
+          "tipo": "texto"
+        },
+        {
+          "id": "habitos_orales",
+          "label": "Hábitos orales",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "tejidos_blandos",
+      "titulo": "Intraoral: tejidos blandos",
+      "grupo": "Examen clínico",
+      "pagina": 3,
+      "campos": [
+        {
+          "id": "labios",
+          "label": "Labios",
+          "tipo": "texto"
+        },
+        {
+          "id": "carrillos",
+          "label": "Carrillos",
+          "tipo": "texto"
+        },
+        {
+          "id": "paladar_duro",
+          "label": "Paladar duro",
+          "tipo": "texto"
+        },
+        {
+          "id": "paladar_blando",
+          "label": "Paladar blando",
+          "tipo": "texto"
+        },
+        {
+          "id": "orofaringe",
+          "label": "Orofaringe",
+          "tipo": "texto"
+        },
+        {
+          "id": "lengua",
+          "label": "Lengua",
+          "tipo": "texto"
+        },
+        {
+          "id": "piso_boca",
+          "label": "Piso de boca",
+          "tipo": "texto"
+        },
+        {
+          "id": "encia_marginal",
+          "label": "Encía marginal",
+          "tipo": "texto"
+        },
+        {
+          "id": "encia_adherida",
+          "label": "Encía adherida",
+          "tipo": "texto"
+        },
+        {
+          "id": "encia_papilar",
+          "label": "Encía papilar",
+          "tipo": "texto"
+        },
+        {
+          "id": "saliva",
+          "label": "Saliva",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "tejidos_duros",
+      "titulo": "Intraoral: tejidos duros",
+      "grupo": "Examen clínico",
+      "pagina": 3,
+      "campos": [
+        {
+          "id": "denticion",
+          "label": "Tipo de dentición",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "primaria",
+              "texto": "Primaria"
+            },
+            {
+              "id": "mixta",
+              "texto": "Mixta"
+            },
+            {
+              "id": "permanente",
+              "texto": "Permanente"
+            }
+          ]
+        },
+        {
+          "id": "secuencia",
+          "label": "Secuencia de erupción",
+          "tipo": "texto"
+        },
+        {
+          "id": "cronologia",
+          "label": "Cronología de erupción",
+          "tipo": "texto"
+        },
+        {
+          "id": "forma_superior",
+          "label": "Forma de arcos: superior",
+          "tipo": "texto"
+        },
+        {
+          "id": "forma_inferior",
+          "label": "Forma de arcos: inferior",
+          "tipo": "texto"
+        },
+        {
+          "id": "tipo_superior",
+          "label": "Tipo de arcos: superior",
+          "tipo": "texto"
+        },
+        {
+          "id": "tipo_inferior",
+          "label": "Tipo de arcos: inferior",
+          "tipo": "texto"
+        },
+        {
+          "id": "rmd",
+          "label": "Oclusión: RMD",
+          "tipo": "texto"
+        },
+        {
+          "id": "rmi",
+          "label": "Oclusión: RMI",
+          "tipo": "texto"
+        },
+        {
+          "id": "rcd",
+          "label": "Oclusión: RCD",
+          "tipo": "texto"
+        },
+        {
+          "id": "rci",
+          "label": "Oclusión: RCI",
+          "tipo": "texto"
+        },
+        {
+          "id": "overjet",
+          "label": "Overjet",
+          "tipo": "texto"
+        },
+        {
+          "id": "overbite",
+          "label": "Overbite",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "odontograma",
+      "titulo": "Odontograma",
+      "pagina": 4,
+      "tipo": "odontograma",
+      "denticion": [
+        "permanente",
+        "temporal"
+      ],
+      "hallazgos": [
+        {
+          "id": "caries",
+          "nombre": "Caries",
+          "codigo": "C",
+          "color": "#C62828",
+          "aplica": "cara"
+        },
+        {
+          "id": "obturacion",
+          "nombre": "Restauración",
+          "codigo": "R",
+          "color": "#1A3FA0",
+          "aplica": "cara"
+        },
+        {
+          "id": "restauracion_mal",
+          "nombre": "Restauración defectuosa",
+          "codigo": "RD",
+          "color": "#C62828",
+          "aplica": "cara"
+        },
+        {
+          "id": "restauracion_temporal",
+          "nombre": "Restauración temporal",
+          "codigo": "RT",
+          "color": "#C62828",
+          "aplica": "cara"
+        },
+        {
+          "id": "sellante",
+          "nombre": "Sellante",
+          "codigo": "S",
+          "color": "#1A3FA0",
+          "aplica": "cara"
+        },
+        {
+          "id": "fractura",
+          "nombre": "Fractura",
+          "codigo": "F",
+          "color": "#C62828",
+          "aplica": "cara"
+        },
+        {
+          "id": "corona",
+          "nombre": "Corona",
+          "codigo": "CC",
+          "color": "#1A3FA0",
+          "aplica": "pieza",
+          "dibujo": "circulo"
+        },
+        {
+          "id": "corona_mal",
+          "nombre": "Corona defectuosa",
+          "codigo": "CD",
+          "color": "#C62828",
+          "aplica": "pieza",
+          "dibujo": "circulo"
+        },
+        {
+          "id": "endodoncia",
+          "nombre": "Endodoncia realizada",
+          "codigo": "TC",
+          "color": "#1A3FA0",
+          "aplica": "pieza",
+          "dibujo": "raiz"
+        },
+        {
+          "id": "pulpar_indicado",
+          "nombre": "Tratamiento pulpar indicado",
+          "codigo": "TP",
+          "color": "#C62828",
+          "aplica": "pieza",
+          "dibujo": "raiz"
+        },
+        {
+          "id": "extraccion",
+          "nombre": "Extracción indicada",
+          "codigo": "Ex",
+          "color": "#C62828",
+          "aplica": "pieza",
+          "dibujo": "x"
+        },
+        {
+          "id": "ausente",
+          "nombre": "Ausente",
+          "codigo": "A",
+          "color": "#1A3FA0",
+          "aplica": "pieza",
+          "dibujo": "x"
+        },
+        {
+          "id": "remanente",
+          "nombre": "Remanente radicular",
+          "codigo": "RR",
+          "color": "#C62828",
+          "aplica": "pieza"
+        },
+        {
+          "id": "implante",
+          "nombre": "Implante",
+          "codigo": "IMP",
+          "color": "#1A3FA0",
+          "aplica": "pieza"
+        },
+        {
+          "id": "protesis_fija",
+          "nombre": "Prótesis fija",
+          "codigo": "PF",
+          "color": "#1A3FA0",
+          "aplica": "pieza"
+        },
+        {
+          "id": "protesis_removible",
+          "nombre": "Prótesis removible",
+          "codigo": "PR",
+          "color": "#1A3FA0",
+          "aplica": "pieza"
+        },
+        {
+          "id": "movilidad",
+          "nombre": "Movilidad",
+          "codigo": "M",
+          "color": "#C62828",
+          "aplica": "pieza"
+        },
+        {
+          "id": "giroversion",
+          "nombre": "Giroversión",
+          "codigo": "GV",
+          "color": "#C62828",
+          "aplica": "pieza"
+        },
+        {
+          "id": "erupcion",
+          "nombre": "Diente en erupción",
+          "codigo": "DE",
+          "color": "#1A3FA0",
+          "aplica": "pieza"
+        },
+        {
+          "id": "discromia",
+          "nombre": "Discromía",
+          "codigo": "DIS",
+          "color": "#C62828",
+          "aplica": "pieza"
+        }
+      ]
+    },
+    {
+      "id": "diag_presuntivo",
+      "titulo": "Diagnóstico presuntivo",
+      "grupo": "Diagnóstico",
+      "pagina": 5,
+      "campos": [
+        {
+          "id": "estado_general",
+          "label": "Del estado general",
+          "tipo": "area"
+        },
+        {
+          "id": "t1",
+          "label": "De las condiciones estomatológicas",
+          "tipo": "titulo"
+        },
+        {
+          "id": "tejidos_blandos",
+          "label": "Tejidos blandos",
+          "tipo": "area"
+        },
+        {
+          "id": "tejidos_duros",
+          "label": "Tejidos duros",
+          "tipo": "area"
+        },
+        {
+          "id": "oclusion",
+          "label": "Oclusión",
+          "tipo": "area"
+        },
+        {
+          "id": "riesgo_caries",
+          "label": "Riesgo de caries",
+          "tipo": "texto"
+        },
+        {
+          "id": "conducta",
+          "label": "Conducta",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "plan_diagnostico",
+      "titulo": "Plan de trabajo para el diagnóstico",
+      "grupo": "Diagnóstico",
+      "pagina": 5,
+      "campos": [
+        {
+          "id": "t1",
+          "label": "Exámenes radiográficos",
+          "tipo": "titulo"
+        },
+        {
+          "id": "bitewing",
+          "label": "Radiografías bitewing",
+          "tipo": "texto"
+        },
+        {
+          "id": "periapicales",
+          "label": "Radiografías periapicales",
+          "tipo": "texto"
+        },
+        {
+          "id": "panoramica",
+          "label": "Radiografía panorámica",
+          "tipo": "texto"
+        },
+        {
+          "id": "t2",
+          "label": "Modelos de estudio",
+          "tipo": "titulo"
+        },
+        {
+          "id": "oclusion_primaria",
+          "label": "Análisis de la oclusión en dentición primaria",
+          "tipo": "texto"
+        },
+        {
+          "id": "denticion_mixta",
+          "label": "Análisis de la dentición mixta",
+          "tipo": "texto"
+        },
+        {
+          "id": "t3",
+          "label": "Fotografías",
+          "tipo": "titulo"
+        },
+        {
+          "id": "intraorales",
+          "label": "Intraorales",
+          "tipo": "texto"
+        },
+        {
+          "id": "extraorales",
+          "label": "Extraorales",
+          "tipo": "texto"
+        },
+        {
+          "id": "fecha",
+          "label": "Fecha",
+          "tipo": "fecha"
+        }
+      ]
+    },
+    {
+      "id": "ihos",
+      "titulo": "Índice de higiene oral simplificado",
+      "grupo": "Índices",
+      "pagina": 6,
+      "campos": [
+        {
+          "id": "ihos",
+          "label": "IHOS (0 a 3 por pieza)",
+          "tipo": "tabla",
+          "filaNombre": "evaluación",
+          "maxFilas": 3,
+          "columnas": [
+            {
+              "id": "fecha",
+              "label": "Fecha",
+              "tipo": "fecha",
+              "ancho": 2
+            },
+            {
+              "id": "d16",
+              "label": "1.6",
+              "tipo": "numero",
+              "ancho": 1
+            },
+            {
+              "id": "d11",
+              "label": "1.1",
+              "tipo": "numero",
+              "ancho": 1
+            },
+            {
+              "id": "d26",
+              "label": "2.6",
+              "tipo": "numero",
+              "ancho": 1
+            },
+            {
+              "id": "d36",
+              "label": "3.6",
+              "tipo": "numero",
+              "ancho": 1
+            },
+            {
+              "id": "d31",
+              "label": "3.1",
+              "tipo": "numero",
+              "ancho": 1
+            },
+            {
+              "id": "d46",
+              "label": "4.6",
+              "tipo": "numero",
+              "ancho": 1
+            },
+            {
+              "id": "ihos",
+              "label": "IHOS",
+              "tipo": "numero",
+              "ancho": 1
+            },
+            {
+              "id": "estado",
+              "label": "Estado de higiene",
+              "tipo": "texto",
+              "ancho": 2
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "label": "Índice periodontal para niños y adolescentes",
+          "tipo": "titulo"
+        },
+        {
+          "id": "ipna_16",
+          "label": "IPNA 1.6",
+          "tipo": "numero"
+        },
+        {
+          "id": "ipna_11",
+          "label": "IPNA 1.1",
+          "tipo": "numero"
+        },
+        {
+          "id": "ipna_26",
+          "label": "IPNA 2.6",
+          "tipo": "numero"
+        },
+        {
+          "id": "ipna_46",
+          "label": "IPNA 4.6",
+          "tipo": "numero"
+        },
+        {
+          "id": "ipna_31",
+          "label": "IPNA 3.1",
+          "tipo": "numero"
+        },
+        {
+          "id": "ipna_36",
+          "label": "IPNA 3.6",
+          "tipo": "numero"
+        }
+      ]
+    },
+    {
+      "id": "dieta",
+      "titulo": "Ficha diario dietético",
+      "grupo": "Índices",
+      "pagina": 7,
+      "campos": [
+        {
+          "id": "dia1",
+          "label": "Día 1: fecha",
+          "tipo": "fecha"
+        },
+        {
+          "id": "dia2",
+          "label": "Día 2: fecha",
+          "tipo": "fecha"
+        },
+        {
+          "id": "dia3",
+          "label": "Día 3: fecha",
+          "tipo": "fecha"
+        },
+        {
+          "id": "dia4",
+          "label": "Día 4: fecha",
+          "tipo": "fecha"
+        },
+        {
+          "id": "dia5",
+          "label": "Día 5: fecha",
+          "tipo": "fecha"
+        },
+        {
+          "id": "dieta",
+          "label": "Alimentos ingeridos (hora y alimentos por día)",
+          "tipo": "tabla",
+          "filas": [
+            "Extra",
+            "Desayuno",
+            "Extra",
+            "Almuerzo",
+            "Extra",
+            "Cena",
+            "Extra",
+            "GAE (anotado por el alumno)"
+          ],
+          "columnas": [
+            {
+              "id": "d1_hora",
+              "label": "Día 1: hora",
+              "tipo": "hora",
+              "ancho": 1
+            },
+            {
+              "id": "d1_alimentos",
+              "label": "Día 1: alimentos",
+              "tipo": "texto",
+              "ancho": 2
+            },
+            {
+              "id": "d2_hora",
+              "label": "Día 2: hora",
+              "tipo": "hora",
+              "ancho": 1
+            },
+            {
+              "id": "d2_alimentos",
+              "label": "Día 2: alimentos",
+              "tipo": "texto",
+              "ancho": 2
+            },
+            {
+              "id": "d3_hora",
+              "label": "Día 3: hora",
+              "tipo": "hora",
+              "ancho": 1
+            },
+            {
+              "id": "d3_alimentos",
+              "label": "Día 3: alimentos",
+              "tipo": "texto",
+              "ancho": 2
+            },
+            {
+              "id": "d4_hora",
+              "label": "Día 4: hora",
+              "tipo": "hora",
+              "ancho": 1
+            },
+            {
+              "id": "d4_alimentos",
+              "label": "Día 4: alimentos",
+              "tipo": "texto",
+              "ancho": 2
+            },
+            {
+              "id": "d5_hora",
+              "label": "Día 5: hora",
+              "tipo": "hora",
+              "ancho": 1
+            },
+            {
+              "id": "d5_alimentos",
+              "label": "Día 5: alimentos",
+              "tipo": "texto",
+              "ancho": 2
+            }
+          ]
+        },
+        {
+          "id": "promedio_gae",
+          "label": "Promedio GAE",
+          "tipo": "texto"
+        },
+        {
+          "id": "cariogenica",
+          "label": "Dieta cariogénica",
+          "tipo": "opcion",
+          "ancho": "normal",
+          "opciones": [
+            {
+              "id": "si",
+              "texto": "Sí"
+            },
+            {
+              "id": "no",
+              "texto": "No"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riesgo_caries",
+      "titulo": "Evaluación del riesgo de caries",
+      "grupo": "Índices",
+      "pagina": 8,
+      "campos": [
+        {
+          "id": "t1",
+          "label": "Parte 1 – Historia (entrevista con el padre o apoderado)",
+          "tipo": "titulo"
+        },
+        {
+          "id": "cuidado_especial",
+          "label": "Necesidades de cuidado de salud especial (coordinación motora o cooperación)",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Sí"
+            },
+            {
+              "id": "bajo",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "saliva",
+          "label": "Condición de salud que afecta la saliva (boca seca)",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Sí"
+            },
+            {
+              "id": "bajo",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "asistencia",
+          "label": "Asistencia al odontólogo",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Ninguna"
+            },
+            {
+              "id": "moderado",
+              "texto": "Irregular"
+            },
+            {
+              "id": "bajo",
+              "texto": "Regular"
+            }
+          ]
+        },
+        {
+          "id": "tiene_caries",
+          "label": "El niño tiene caries",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Sí"
+            },
+            {
+              "id": "bajo",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "ultima_lesion",
+          "label": "Tiempo desde la última lesión de caries",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Menos de 12 meses"
+            },
+            {
+              "id": "moderado",
+              "texto": "12 a 24 meses"
+            },
+            {
+              "id": "bajo",
+              "texto": "Más de 24 meses"
+            }
+          ]
+        },
+        {
+          "id": "aparatos",
+          "label": "Usa aparatos ortodónticos o bucales",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Sí"
+            },
+            {
+              "id": "bajo",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "familia_caries",
+          "label": "Los padres o hermanos tienen caries",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Sí"
+            },
+            {
+              "id": "bajo",
+              "texto": "No"
+            }
+          ]
+        },
+        {
+          "id": "socioeconomico",
+          "label": "Estatus socioeconómico de los padres",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Bajo"
+            },
+            {
+              "id": "moderado",
+              "texto": "Medio"
+            },
+            {
+              "id": "bajo",
+              "texto": "Alto"
+            }
+          ]
+        },
+        {
+          "id": "azucares",
+          "label": "Exposición diaria a azúcares entre comidas",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Más de 3"
+            },
+            {
+              "id": "moderado",
+              "texto": "1 a 2"
+            },
+            {
+              "id": "bajo",
+              "texto": "Sólo con los alimentos"
+            }
+          ]
+        },
+        {
+          "id": "cepillado",
+          "label": "Veces por día que se cepilla",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "1 o menos"
+            },
+            {
+              "id": "moderado",
+              "texto": "1"
+            },
+            {
+              "id": "bajo",
+              "texto": "2 a 3"
+            }
+          ]
+        },
+        {
+          "id": "fluoruros",
+          "label": "Exposición a fluoruros",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "No usa pasta fluorada ni suplementos"
+            },
+            {
+              "id": "moderado",
+              "texto": "Pasta fluorada, sin suplementos"
+            },
+            {
+              "id": "bajo",
+              "texto": "Pasta fluorada y suplementos"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "label": "Parte 2 – Evaluación clínica (examen intraoral)",
+          "tipo": "titulo"
+        },
+        {
+          "id": "placa",
+          "label": "Placa dental visible",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Presente"
+            },
+            {
+              "id": "bajo",
+              "texto": "Ausente"
+            }
+          ]
+        },
+        {
+          "id": "gingivitis",
+          "label": "Gingivitis",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "moderado",
+              "texto": "Presente"
+            },
+            {
+              "id": "bajo",
+              "texto": "Ausente"
+            }
+          ]
+        },
+        {
+          "id": "desmineralizacion",
+          "label": "Áreas de desmineralización de esmalte",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "1 o más"
+            },
+            {
+              "id": "moderado",
+              "texto": "1"
+            },
+            {
+              "id": "bajo",
+              "texto": "Ninguna"
+            }
+          ]
+        },
+        {
+          "id": "defectos",
+          "label": "Defectos en el esmalte, fosas y fisuras profundas",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "moderado",
+              "texto": "Presente"
+            },
+            {
+              "id": "bajo",
+              "texto": "Ausente"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "label": "Parte 3 – Evaluación profesional suplementaria (opcional)",
+          "tipo": "titulo"
+        },
+        {
+          "id": "rx_caries",
+          "label": "Evidencia radiográfica de caries de esmalte",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Presente"
+            },
+            {
+              "id": "bajo",
+              "texto": "Ausente"
+            }
+          ]
+        },
+        {
+          "id": "estreptococos",
+          "label": "Niveles de Streptococcus mutans o lactobacilos",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "alto",
+              "texto": "Alto"
+            },
+            {
+              "id": "moderado",
+              "texto": "Moderado"
+            },
+            {
+              "id": "bajo",
+              "texto": "Bajo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comportamiento",
+      "titulo": "Ficha de manejo del comportamiento (Frankl)",
+      "grupo": "Índices",
+      "pagina": 9,
+      "campos": [
+        {
+          "id": "frankl_1",
+          "label": "Primera visita",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "dp",
+              "texto": "Definitivamente positivo (++)",
+              "pdf": "(+ +)"
+            },
+            {
+              "id": "p",
+              "texto": "Positivo (+)",
+              "pdf": "( + )"
+            },
+            {
+              "id": "n",
+              "texto": "Negativo (−)",
+              "pdf": "( - )"
+            },
+            {
+              "id": "dn",
+              "texto": "Definitivamente negativo (−−)",
+              "pdf": "( - - )"
+            }
+          ]
+        },
+        {
+          "id": "frankl_2",
+          "label": "Segunda visita",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "dp",
+              "texto": "Definitivamente positivo (++)",
+              "pdf": "(+ +)"
+            },
+            {
+              "id": "p",
+              "texto": "Positivo (+)",
+              "pdf": "( + )"
+            },
+            {
+              "id": "n",
+              "texto": "Negativo (−)",
+              "pdf": "( - )"
+            },
+            {
+              "id": "dn",
+              "texto": "Definitivamente negativo (−−)",
+              "pdf": "( - - )"
+            }
+          ]
+        },
+        {
+          "id": "frankl_3",
+          "label": "Tercera visita",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "dp",
+              "texto": "Definitivamente positivo (++)",
+              "pdf": "(+ +)"
+            },
+            {
+              "id": "p",
+              "texto": "Positivo (+)",
+              "pdf": "( + )"
+            },
+            {
+              "id": "n",
+              "texto": "Negativo (−)",
+              "pdf": "( - )"
+            },
+            {
+              "id": "dn",
+              "texto": "Definitivamente negativo (−−)",
+              "pdf": "( - - )"
+            }
+          ]
+        },
+        {
+          "id": "frankl_4",
+          "label": "Cuarta visita",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "dp",
+              "texto": "Definitivamente positivo (++)",
+              "pdf": "(+ +)"
+            },
+            {
+              "id": "p",
+              "texto": "Positivo (+)",
+              "pdf": "( + )"
+            },
+            {
+              "id": "n",
+              "texto": "Negativo (−)",
+              "pdf": "( - )"
+            },
+            {
+              "id": "dn",
+              "texto": "Definitivamente negativo (−−)",
+              "pdf": "( - - )"
+            }
+          ]
+        },
+        {
+          "id": "frankl_demas",
+          "label": "Demás visitas (fecha y código)",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "t1",
+          "label": "Técnicas de manejo del comportamiento a utilizar",
+          "tipo": "titulo"
+        },
+        {
+          "id": "tecnica_1",
+          "label": "Primera visita",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "tecnica_2",
+          "label": "Segunda visita",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "tecnica_3",
+          "label": "Tercera visita",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "tecnica_4",
+          "label": "Cuarta visita",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "tecnica_demas",
+          "label": "Demás visitas",
+          "tipo": "texto",
+          "ancho": "completo"
+        }
+      ]
+    },
+    {
+      "id": "lesiones",
+      "titulo": "Descripción clínica de las lesiones cariosas",
+      "grupo": "Diagnóstico",
+      "pagina": 10,
+      "campos": [
+        {
+          "id": "lesiones",
+          "label": "Lesiones cariosas",
+          "tipo": "tabla",
+          "filaNombre": "lesión",
+          "maxFilas": 12,
+          "columnas": [
+            {
+              "id": "pieza",
+              "label": "Pieza",
+              "tipo": "texto",
+              "ancho": 1
+            },
+            {
+              "id": "descripcion",
+              "label": "Descripción clínica",
+              "tipo": "texto",
+              "ancho": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "informe_rx",
+      "titulo": "Informe radiográfico",
+      "grupo": "Diagnóstico",
+      "pagina": 11,
+      "campos": [
+        {
+          "id": "informe",
+          "label": "Interpretación radiográfica",
+          "tipo": "tabla",
+          "filaNombre": "pieza",
+          "maxFilas": 12,
+          "columnas": [
+            {
+              "id": "pieza",
+              "label": "Pieza",
+              "tipo": "texto",
+              "ancho": 1
+            },
+            {
+              "id": "interpretacion",
+              "label": "Interpretación",
+              "tipo": "texto",
+              "ancho": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panoramica",
+      "titulo": "Informe de la radiografía panorámica",
+      "grupo": "Diagnóstico",
+      "pagina": 12,
+      "campos": [
+        {
+          "id": "nasomaxilar",
+          "label": "Zona nasomaxilar",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "mandibular",
+          "label": "Zona mandibular",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "anomalias",
+          "label": "Anomalías dentales",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "erupcion",
+          "label": "Secuencia y cronología de erupción dental",
+          "tipo": "texto",
+          "ancho": "completo"
+        },
+        {
+          "id": "t1",
+          "label": "Estadío de Nolla (piezas permanentes)",
+          "tipo": "titulo"
+        },
+        {
+          "id": "n16",
+          "label": "16 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n15",
+          "label": "15 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n14",
+          "label": "14 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n13",
+          "label": "13 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n12",
+          "label": "12 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n11",
+          "label": "11 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n21",
+          "label": "21 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n22",
+          "label": "22 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n23",
+          "label": "23 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n24",
+          "label": "24 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n25",
+          "label": "25 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n26",
+          "label": "26 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n46",
+          "label": "46 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n45",
+          "label": "45 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n44",
+          "label": "44 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n43",
+          "label": "43 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n42",
+          "label": "42 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n41",
+          "label": "41 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n31",
+          "label": "31 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n32",
+          "label": "32 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n33",
+          "label": "33 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n34",
+          "label": "34 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n35",
+          "label": "35 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "n36",
+          "label": "36 – Estadío de Nolla",
+          "tipo": "texto"
+        },
+        {
+          "id": "t2",
+          "label": "Reabsorción radicular (piezas temporales)",
+          "tipo": "titulo"
+        },
+        {
+          "id": "r55",
+          "label": "55 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r54",
+          "label": "54 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r53",
+          "label": "53 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r52",
+          "label": "52 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r51",
+          "label": "51 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r61",
+          "label": "61 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r62",
+          "label": "62 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r63",
+          "label": "63 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r64",
+          "label": "64 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r65",
+          "label": "65 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r85",
+          "label": "85 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r84",
+          "label": "84 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r83",
+          "label": "83 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r82",
+          "label": "82 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r81",
+          "label": "81 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r71",
+          "label": "71 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r72",
+          "label": "72 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r73",
+          "label": "73 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r74",
+          "label": "74 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "r75",
+          "label": "75 – Reabsorción radicular",
+          "tipo": "texto"
+        },
+        {
+          "id": "observaciones",
+          "label": "Observaciones",
+          "tipo": "area"
+        }
+      ]
+    },
+    {
+      "id": "modelos_primaria",
+      "titulo": "Análisis de modelos en dentición primaria",
+      "grupo": "Análisis de modelos",
+      "pagina": 13,
+      "campos": [
+        {
+          "id": "t1",
+          "label": "Arco superior",
+          "tipo": "titulo"
+        },
+        {
+          "id": "sup_forma",
+          "label": "Forma",
+          "tipo": "texto"
+        },
+        {
+          "id": "sup_tipo",
+          "label": "Tipo de arco (Baume)",
+          "tipo": "texto"
+        },
+        {
+          "id": "sup_bicanino",
+          "label": "Ancho bicanino",
+          "tipo": "texto"
+        },
+        {
+          "id": "sup_bimolar",
+          "label": "Ancho bimolar",
+          "tipo": "texto"
+        },
+        {
+          "id": "sup_longitud",
+          "label": "Longitud de arco",
+          "tipo": "texto"
+        },
+        {
+          "id": "sup_perimetro",
+          "label": "Perímetro de arco",
+          "tipo": "texto"
+        },
+        {
+          "id": "t2",
+          "label": "Arco inferior",
+          "tipo": "titulo"
+        },
+        {
+          "id": "inf_forma",
+          "label": "Forma",
+          "tipo": "texto"
+        },
+        {
+          "id": "inf_tipo",
+          "label": "Tipo de arco (Baume)",
+          "tipo": "texto"
+        },
+        {
+          "id": "inf_bicanino",
+          "label": "Ancho bicanino",
+          "tipo": "texto"
+        },
+        {
+          "id": "inf_bimolar",
+          "label": "Ancho bimolar",
+          "tipo": "texto"
+        },
+        {
+          "id": "inf_longitud",
+          "label": "Longitud de arco",
+          "tipo": "texto"
+        },
+        {
+          "id": "inf_perimetro",
+          "label": "Perímetro de arco",
+          "tipo": "texto"
+        },
+        {
+          "id": "t3",
+          "label": "Relaciones intermaxilares",
+          "tipo": "titulo"
+        },
+        {
+          "id": "ptd",
+          "label": "Plano terminal derecho",
+          "tipo": "texto"
+        },
+        {
+          "id": "pti",
+          "label": "Plano terminal izquierdo",
+          "tipo": "texto"
+        },
+        {
+          "id": "rcd",
+          "label": "Relación canina derecha",
+          "tipo": "texto"
+        },
+        {
+          "id": "rci",
+          "label": "Relación canina izquierda",
+          "tipo": "texto"
+        },
+        {
+          "id": "overjet",
+          "label": "Overjet",
+          "tipo": "texto"
+        },
+        {
+          "id": "overbite",
+          "label": "Overbite",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "moyers",
+      "titulo": "Análisis de modelos en dentición mixta (Moyers)",
+      "grupo": "Análisis de modelos",
+      "pagina": 14,
+      "campos": [
+        {
+          "id": "fecha",
+          "label": "Fecha",
+          "tipo": "fecha"
+        },
+        {
+          "id": "sup_der",
+          "label": "Superior derecho",
+          "tipo": "texto"
+        },
+        {
+          "id": "sup_izq",
+          "label": "Superior izquierdo",
+          "tipo": "texto"
+        },
+        {
+          "id": "inf_der",
+          "label": "Inferior derecho",
+          "tipo": "texto"
+        },
+        {
+          "id": "inf_izq",
+          "label": "Inferior izquierdo",
+          "tipo": "texto"
+        },
+        {
+          "id": "t1",
+          "label": "Maxilar inferior",
+          "tipo": "titulo"
+        },
+        {
+          "id": "mi_suma",
+          "label": "Σ incisivos",
+          "tipo": "texto"
+        },
+        {
+          "id": "mi_disp_der",
+          "label": "Espacio disponible: derecho",
+          "tipo": "texto"
+        },
+        {
+          "id": "mi_disp_izq",
+          "label": "Espacio disponible: izquierdo",
+          "tipo": "texto"
+        },
+        {
+          "id": "mi_req_der",
+          "label": "Espacio requerido: derecho",
+          "tipo": "texto"
+        },
+        {
+          "id": "mi_req_izq",
+          "label": "Espacio requerido: izquierdo",
+          "tipo": "texto"
+        },
+        {
+          "id": "mi_disc_der",
+          "label": "Discrepancia (ED – ER): derecho",
+          "tipo": "texto"
+        },
+        {
+          "id": "mi_disc_izq",
+          "label": "Discrepancia (ED – ER): izquierdo",
+          "tipo": "texto"
+        },
+        {
+          "id": "mi_total",
+          "label": "Total",
+          "tipo": "texto"
+        },
+        {
+          "id": "t2",
+          "label": "Maxilar superior",
+          "tipo": "titulo"
+        },
+        {
+          "id": "ms_suma",
+          "label": "Σ incisivos",
+          "tipo": "texto"
+        },
+        {
+          "id": "ms_disp_der",
+          "label": "Espacio disponible: derecho",
+          "tipo": "texto"
+        },
+        {
+          "id": "ms_disp_izq",
+          "label": "Espacio disponible: izquierdo",
+          "tipo": "texto"
+        },
+        {
+          "id": "ms_req_der",
+          "label": "Espacio requerido: derecho",
+          "tipo": "texto"
+        },
+        {
+          "id": "ms_req_izq",
+          "label": "Espacio requerido: izquierdo",
+          "tipo": "texto"
+        },
+        {
+          "id": "ms_disc_der",
+          "label": "Discrepancia (ED – ER): derecho",
+          "tipo": "texto"
+        },
+        {
+          "id": "ms_disc_izq",
+          "label": "Discrepancia (ED – ER): izquierdo",
+          "tipo": "texto"
+        },
+        {
+          "id": "ms_total",
+          "label": "Total",
+          "tipo": "texto"
+        },
+        {
+          "id": "conclusiones",
+          "label": "Conclusiones",
+          "tipo": "area"
+        }
+      ]
+    },
+    {
+      "id": "facial",
+      "titulo": "Ficha de análisis facial",
+      "grupo": "Análisis facial",
+      "pagina": 15,
+      "campos": [
+        {
+          "id": "t1",
+          "label": "Frontal: tercios faciales (mm)",
+          "tipo": "titulo"
+        },
+        {
+          "id": "tercio_superior",
+          "label": "Tercio superior",
+          "tipo": "numero"
+        },
+        {
+          "id": "tercio_medio",
+          "label": "Tercio medio",
+          "tipo": "numero"
+        },
+        {
+          "id": "tercio_inferior",
+          "label": "Tercio inferior",
+          "tipo": "numero"
+        },
+        {
+          "id": "simetria",
+          "label": "Simetría",
+          "tipo": "texto"
+        },
+        {
+          "id": "asimetria",
+          "label": "Asimetría",
+          "tipo": "texto"
+        },
+        {
+          "id": "apertura",
+          "label": "Ángulo de apertura facial (normal 45° ± 5)",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "dolicofacial",
+              "texto": "Dolicofacial"
+            },
+            {
+              "id": "mesofacial",
+              "texto": "Mesofacial"
+            },
+            {
+              "id": "braquifacial",
+              "texto": "Braquifacial"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "label": "Lateral",
+          "tipo": "titulo"
+        },
+        {
+          "id": "convexidad",
+          "label": "Ángulo de convexidad facial",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "clase1",
+              "texto": "Clase I (165–175)"
+            },
+            {
+              "id": "clase2",
+              "texto": "Clase II (165)"
+            },
+            {
+              "id": "clase3",
+              "texto": "Clase III (> 175)"
+            }
+          ]
+        },
+        {
+          "id": "nasolabial",
+          "label": "Ángulo nasolabial (normal 102° ± 8)",
+          "tipo": "opcion",
+          "ancho": "completo",
+          "opciones": [
+            {
+              "id": "aumentado",
+              "texto": "Aumentado"
+            },
+            {
+              "id": "disminuido",
+              "texto": "Disminuido"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diag_definitivo",
+      "titulo": "Diagnóstico definitivo",
+      "grupo": "Diagnóstico",
+      "pagina": 16,
+      "campos": [
+        {
+          "id": "estado_general",
+          "label": "Del estado general",
+          "tipo": "area"
+        },
+        {
+          "id": "t1",
+          "label": "De las condiciones estomatológicas",
+          "tipo": "titulo"
+        },
+        {
+          "id": "tejidos_blandos",
+          "label": "Tejidos blandos",
+          "tipo": "area"
+        },
+        {
+          "id": "tejidos_duros",
+          "label": "Tejidos duros",
+          "tipo": "area"
+        },
+        {
+          "id": "oclusion",
+          "label": "Oclusión",
+          "tipo": "area"
+        },
+        {
+          "id": "riesgo_caries",
+          "label": "Riesgo de caries",
+          "tipo": "texto"
+        },
+        {
+          "id": "comportamiento",
+          "label": "Comportamiento",
+          "tipo": "texto"
+        },
+        {
+          "id": "objetivo",
+          "label": "Objetivo de tratamiento",
+          "tipo": "area"
+        }
+      ]
+    },
+    {
+      "id": "plan_tratamiento",
+      "titulo": "Plan de tratamiento",
+      "grupo": "Plan de tratamiento",
+      "pagina": 16,
+      "campos": [
+        {
+          "id": "sistemica",
+          "label": "Fase sistémica",
+          "tipo": "area"
+        },
+        {
+          "id": "urgencia",
+          "label": "Fase de urgencia",
+          "tipo": "area"
+        },
+        {
+          "id": "t1",
+          "label": "Fase estomatológica — educativa",
+          "tipo": "titulo"
+        },
+        {
+          "id": "consejeria",
+          "label": "Consejería",
+          "tipo": "area"
+        },
+        {
+          "id": "tecnica_cepillado",
+          "label": "Técnica de cepillado",
+          "tipo": "texto"
+        },
+        {
+          "id": "t2",
+          "label": "Fase de higiene",
+          "tipo": "titulo"
+        },
+        {
+          "id": "profilaxis",
+          "label": "Profilaxis",
+          "tipo": "area"
+        },
+        {
+          "id": "adecuacion",
+          "label": "Adecuación del medio bucal en piezas",
+          "tipo": "area"
+        }
+      ]
+    },
+    {
+      "id": "plan_fases",
+      "titulo": "Plan de tratamiento: fases preventiva, correctiva y de mantenimiento",
+      "grupo": "Plan de tratamiento",
+      "pagina": 17,
+      "campos": [
+        {
+          "id": "t1",
+          "label": "Fase preventiva",
+          "tipo": "titulo"
+        },
+        {
+          "id": "sellantes",
+          "label": "Aplicación de sellantes en piezas",
+          "tipo": "area"
+        },
+        {
+          "id": "fluor",
+          "label": "Aplicación de flúor",
+          "tipo": "area"
+        },
+        {
+          "id": "mantenedor",
+          "label": "Mantenedor de espacio",
+          "tipo": "area"
+        },
+        {
+          "id": "t2",
+          "label": "Fase correctiva",
+          "tipo": "titulo"
+        },
+        {
+          "id": "resina",
+          "label": "Restauración con resina en piezas",
+          "tipo": "area"
+        },
+        {
+          "id": "ionomero",
+          "label": "Restauración con ionómero modificado con resina en piezas",
+          "tipo": "area"
+        },
+        {
+          "id": "recubrimiento",
+          "label": "Recubrimiento pulpar",
+          "tipo": "area"
+        },
+        {
+          "id": "pulpotomia",
+          "label": "Pulpotomía en piezas",
+          "tipo": "area"
+        },
+        {
+          "id": "pulpectomia",
+          "label": "Pulpectomía en piezas",
+          "tipo": "area"
+        },
+        {
+          "id": "pulpar_joven",
+          "label": "Tratamiento pulpar en diente permanente joven",
+          "tipo": "area"
+        },
+        {
+          "id": "coronas_acero",
+          "label": "Coronas de acero en piezas",
+          "tipo": "area"
+        },
+        {
+          "id": "coronas_policarbonato",
+          "label": "Coronas de policarbonato en piezas",
+          "tipo": "area"
+        },
+        {
+          "id": "corona_celuloide",
+          "label": "Corona de celuloide en piezas",
+          "tipo": "area"
+        },
+        {
+          "id": "exodoncias",
+          "label": "Exodoncias en piezas",
+          "tipo": "area"
+        },
+        {
+          "id": "t3",
+          "label": "Fase de mantenimiento",
+          "tipo": "titulo"
+        },
+        {
+          "id": "mantenimiento",
+          "label": "Fase de mantenimiento",
+          "tipo": "area"
+        }
+      ]
+    },
+    {
+      "id": "programacion",
+      "titulo": "Programación del plan de tratamiento",
+      "grupo": "Plan de tratamiento",
+      "pagina": 18,
+      "campos": [
+        {
+          "id": "citas",
+          "label": "Citas",
+          "tipo": "tabla",
+          "filaNombre": "cita",
+          "maxFilas": 18,
+          "columnas": [
+            {
+              "id": "fecha",
+              "label": "Fecha",
+              "tipo": "fecha",
+              "ancho": 1
+            },
+            {
+              "id": "procedimiento",
+              "label": "Procedimiento",
+              "tipo": "texto",
+              "ancho": 4
+            }
+          ]
+        },
+        {
+          "id": "fecha",
+          "label": "Fecha de aprobación",
+          "tipo": "fecha"
+        },
+        {
+          "id": "docente",
+          "label": "Docente",
+          "tipo": "texto"
+        }
+      ]
+    },
+    {
+      "id": "odontograma_evolucion",
+      "titulo": "Odontogramas de evolución",
+      "grupo": "Plan de tratamiento",
+      "pagina": 19,
+      "tipo": "odontograma",
+      "opcional": true,
+      "conFecha": true,
+      "multiple": true,
+      "denticion": [
+        "permanente",
+        "temporal"
+      ],
+      "hallazgos": [
+        {
+          "id": "caries",
+          "nombre": "Caries",
+          "codigo": "C",
+          "color": "#C62828",
+          "aplica": "cara"
+        },
+        {
+          "id": "obturacion",
+          "nombre": "Restauración",
+          "codigo": "R",
+          "color": "#1A3FA0",
+          "aplica": "cara"
+        },
+        {
+          "id": "restauracion_mal",
+          "nombre": "Restauración defectuosa",
+          "codigo": "RD",
+          "color": "#C62828",
+          "aplica": "cara"
+        },
+        {
+          "id": "restauracion_temporal",
+          "nombre": "Restauración temporal",
+          "codigo": "RT",
+          "color": "#C62828",
+          "aplica": "cara"
+        },
+        {
+          "id": "sellante",
+          "nombre": "Sellante",
+          "codigo": "S",
+          "color": "#1A3FA0",
+          "aplica": "cara"
+        },
+        {
+          "id": "fractura",
+          "nombre": "Fractura",
+          "codigo": "F",
+          "color": "#C62828",
+          "aplica": "cara"
+        },
+        {
+          "id": "corona",
+          "nombre": "Corona",
+          "codigo": "CC",
+          "color": "#1A3FA0",
+          "aplica": "pieza",
+          "dibujo": "circulo"
+        },
+        {
+          "id": "corona_mal",
+          "nombre": "Corona defectuosa",
+          "codigo": "CD",
+          "color": "#C62828",
+          "aplica": "pieza",
+          "dibujo": "circulo"
+        },
+        {
+          "id": "endodoncia",
+          "nombre": "Endodoncia realizada",
+          "codigo": "TC",
+          "color": "#1A3FA0",
+          "aplica": "pieza",
+          "dibujo": "raiz"
+        },
+        {
+          "id": "pulpar_indicado",
+          "nombre": "Tratamiento pulpar indicado",
+          "codigo": "TP",
+          "color": "#C62828",
+          "aplica": "pieza",
+          "dibujo": "raiz"
+        },
+        {
+          "id": "extraccion",
+          "nombre": "Extracción indicada",
+          "codigo": "Ex",
+          "color": "#C62828",
+          "aplica": "pieza",
+          "dibujo": "x"
+        },
+        {
+          "id": "ausente",
+          "nombre": "Ausente",
+          "codigo": "A",
+          "color": "#1A3FA0",
+          "aplica": "pieza",
+          "dibujo": "x"
+        },
+        {
+          "id": "remanente",
+          "nombre": "Remanente radicular",
+          "codigo": "RR",
+          "color": "#C62828",
+          "aplica": "pieza"
+        },
+        {
+          "id": "implante",
+          "nombre": "Implante",
+          "codigo": "IMP",
+          "color": "#1A3FA0",
+          "aplica": "pieza"
+        },
+        {
+          "id": "protesis_fija",
+          "nombre": "Prótesis fija",
+          "codigo": "PF",
+          "color": "#1A3FA0",
+          "aplica": "pieza"
+        },
+        {
+          "id": "protesis_removible",
+          "nombre": "Prótesis removible",
+          "codigo": "PR",
+          "color": "#1A3FA0",
+          "aplica": "pieza"
+        },
+        {
+          "id": "movilidad",
+          "nombre": "Movilidad",
+          "codigo": "M",
+          "color": "#C62828",
+          "aplica": "pieza"
+        },
+        {
+          "id": "giroversion",
+          "nombre": "Giroversión",
+          "codigo": "GV",
+          "color": "#C62828",
+          "aplica": "pieza"
+        },
+        {
+          "id": "erupcion",
+          "nombre": "Diente en erupción",
+          "codigo": "DE",
+          "color": "#1A3FA0",
+          "aplica": "pieza"
+        },
+        {
+          "id": "discromia",
+          "nombre": "Discromía",
+          "codigo": "DIS",
+          "color": "#C62828",
+          "aplica": "pieza"
+        }
+      ]
+    },
+    {
+      "id": "evolucion",
+      "titulo": "Hoja de evolución y tratamiento",
+      "grupo": "Plan de tratamiento",
+      "pagina": 20,
+      "campos": [
+        {
+          "id": "evolucion",
+          "label": "Evolución y tratamiento",
+          "tipo": "tabla",
+          "filaNombre": "registro",
+          "maxFilas": 12,
+          "columnas": [
+            {
+              "id": "fecha",
+              "label": "Fecha",
+              "tipo": "fecha",
+              "ancho": 1
+            },
+            {
+              "id": "diagnostico",
+              "label": "Diagnóstico",
+              "tipo": "texto",
+              "ancho": 2
+            },
+            {
+              "id": "cie",
+              "label": "Código CIE",
+              "tipo": "texto",
+              "ancho": 1
+            },
+            {
+              "id": "tratamiento",
+              "label": "Tratamiento realizado",
+              "tipo": "texto",
+              "ancho": 3
+            },
+            {
+              "id": "operador",
+              "label": "Nombre del operador",
+              "tipo": "texto",
+              "ancho": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "firmas",
+      "titulo": "Firma del docente",
+      "pagina": 18,
+      "tipo": "firmas",
+      "firmantes": [
+        {
+          "id": "docente",
+          "label": "Sello y firma del docente",
+          "detalle": "Aparece en el odontograma inicial, el diagnóstico presuntivo, la programación del plan de tratamiento y el odontograma de evolución (si se llenó).",
+          "quien": "docente"
+        }
+      ]
+    }
+  ]
+}

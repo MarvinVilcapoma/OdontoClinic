@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+*.user
+appsettings.*.local.json
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+
+# Editor / SO
+.vs/
+.DS_Store
+Thumbs.db
+
+# Variables de entorno locales (nunca a git)
+.env
+.env.*
+
+# PDF de ejemplo generados con datos de prueba
+muestras/

@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/* Paleta y tipografía del diseño OdontoClinic */
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+
+  --color-marca: #0E6B66;
+  --color-marca-oscuro: #094B47;
+  --color-marca-suave: #E3F2F0;
+  --color-marca-texto: #0B5A55;
+
+  --color-tinta: #12232B;
+  --color-tinta-2: #2D434C;
+  --color-tinta-3: #3B5560;
+  --color-gris: #4F6670;
+  --color-gris-2: #5B717A;
+
+  --color-fondo: #F4F7F7;
+  --color-borde: #DCE5E5;
+  --color-borde-2: #C9D6D6;
+  --color-linea: #EDF2F2;
+  --color-barra: #E6EDED;
+
+  --color-lateral: #0F2A30;
+  --color-lateral-activo: #1B4148;
+  --color-lateral-texto: #B9CFCD;
+  --color-lateral-borde: #23484F;
+  --color-acento: #5FD3C6;
+
+  --color-aviso: #8A4B00;
+  --color-aviso-suave: #FFF1DC;
+  --color-error: #B4231B;
+  --color-tinta-pdf: #1A3FA0;
+}
+
+@layer base {
+  body {
+    @apply bg-fondo font-sans text-tinta antialiased;
+  }
+  a {
+    @apply text-marca hover:text-marca-oscuro;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-marca;
+  }
+}
+
+@layer components {
+  .etiqueta {
+    @apply flex flex-col gap-1.5 text-[13px] font-medium text-tinta-3;
+  }
+  .entrada {
+    @apply w-full rounded-lg border border-borde-2 bg-white px-3 py-2.5 text-[15px] font-normal text-tinta
+           placeholder:text-gris-2 disabled:bg-fondo disabled:text-gris-2;
+  }
+  .entrada-lectura {
+    @apply w-full rounded-lg border border-borde bg-fondo px-3 py-2.5 text-[15px] font-normal text-gris-2;
+  }
+  .chip {
+    @apply inline-flex min-h-11 cursor-pointer items-center rounded-[10px] border-[1.5px] border-borde-2 bg-white px-4
+           text-sm text-tinta-2 disabled:cursor-default disabled:opacity-70;
+  }
+  .chip[aria-pressed="true"] {
+    @apply border-marca bg-marca-suave font-semibold text-marca-texto;
+  }
+  .btn-primario {
+    @apply inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-marca px-[22px]
+           font-semibold text-white no-underline hover:bg-marca-oscuro hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secundario {
+    @apply inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-borde-2 bg-white px-5
+           font-medium text-tinta-2 no-underline hover:bg-fondo hover:text-tinta disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .tarjeta {
+    @apply rounded-[14px] border border-borde bg-white;
+  }
+  .barra {
+    @apply h-1.5 overflow-hidden rounded-[3px] bg-barra;
+  }
+  .barra > span {
+    @apply block h-1.5 bg-marca transition-[width];
+  }
+  .pildora {
+    @apply inline-block rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+  .pildora-borrador {
+    @apply bg-aviso-suave text-aviso;
+  }
+  .pildora-completa {
+    @apply bg-marca-suave text-marca-texto;
+  }
+}
