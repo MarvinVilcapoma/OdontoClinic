@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using OdontoClinic.Api.Auth;
 using OdontoClinic.Api.Centro;
@@ -12,6 +13,7 @@ using OdontoClinic.Api.Usuarios;
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false); // no anunciar el servidor
 
 var conexion = builder.Configuration.GetConnectionString("Supabase");
 if (string.IsNullOrWhiteSpace(conexion))
@@ -25,6 +27,15 @@ builder.Services.AddSupabaseAuth(builder.Configuration);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ManejadorErrores>();
 builder.Services.AddOpenApi();
+
+// Detrás del proxy de Render/Railway/Fly: IP y protocolo reales (para HTTPS y el límite de intentos).
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+});
+builder.Services.AddHsts(o => { o.MaxAge = TimeSpan.FromDays(365); o.IncludeSubDomains = true; });
 
 // Frena intentos repetidos de contraseña: 10 por minuto por IP.
 builder.Services.AddRateLimiter(o =>
@@ -43,6 +54,37 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithExposedHeaders("Content-Disposition")));
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
+if (!app.Environment.IsDevelopment())
+{
+    // Todo por HTTPS: el tráfico entre el navegador y la API va cifrado (TLS).
+    app.UseHsts();
+    app.Use(async (ctx, next) =>
+    {
+        var local = ctx.Request.Host.Host is "localhost" or "127.0.0.1";
+        if (!ctx.Request.IsHttps && !local && ctx.Request.Path != "/salud")
+        {
+            ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
+            await ctx.Response.WriteAsync("Usa HTTPS.");
+            return;
+        }
+        await next();
+    });
+}
+
+// Cabeceras de seguridad: datos clínicos sin caché, sin incrustar en otras páginas ni adivinar tipos.
+app.Use(async (ctx, next) =>
+{
+    var h = ctx.Response.Headers;
+    h.CacheControl = "no-store";
+    h.Pragma = "no-cache";
+    h.XContentTypeOptions = "nosniff";
+    h.XFrameOptions = "DENY";
+    h["Referrer-Policy"] = "no-referrer";
+    h.ContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
+    await next();
+});
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();

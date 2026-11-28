@@ -20,3 +20,6 @@ Thumbs.db
 
 # PDF de ejemplo generados con datos de prueba
 muestras/
+
+# Compilados listos para publicar (llevan claves)
+publicacion/
