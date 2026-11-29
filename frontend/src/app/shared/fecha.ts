@@ -11,6 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { OpcionSelector, Selector } from './selector';
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const DIAS = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
@@ -49,10 +50,11 @@ function enmascarar(t: string): string {
 @Component({
   selector: 'app-fecha',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Selector],
   host: {
     class: 'relative block',
     '(document:pointerdown)': 'fuera($event)',
-    '(document:keydown.escape)': 'cerrar(true)',
+    '(document:keydown.escape)': 'escape($event)',
     '(window:resize)': 'cerrar()',
     '(window:scroll)': 'ubicar()',
   },
@@ -77,21 +79,17 @@ function enmascarar(t: string): string {
 
     @if (abierto()) {
       <div #pop role="dialog" aria-label="Elegir fecha"
-           class="emerge fixed z-50 w-[296px] rounded-2xl border border-borde bg-white p-3 text-tinta shadow-[0_12px_32px_rgba(15,23,42,.16)]"
+           class="emerge fixed z-50 w-[312px] rounded-2xl border border-borde bg-white p-3 text-tinta shadow-[0_12px_32px_rgba(15,23,42,.16)]"
            [style.top.px]="pos().top" [style.left.px]="pos().left">
         <div class="mb-2 flex items-center gap-1">
           <button type="button" class="flex size-9 cursor-pointer items-center justify-center rounded-lg text-gris hover:bg-fondo hover:text-tinta"
                   aria-label="Mes anterior" (click)="mover(-1)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
           </button>
-          <select class="min-w-0 flex-1 cursor-pointer rounded-lg border border-transparent bg-transparent px-1.5 py-1.5 text-sm font-semibold hover:border-borde"
-                  aria-label="Mes" [value]="vista().m" (change)="irA(vista().a, +$any($event.target).value)">
-            @for (n of meses; track $index) { <option [value]="$index" [selected]="$index === vista().m">{{ n }}</option> }
-          </select>
-          <select class="w-[84px] cursor-pointer rounded-lg border border-transparent bg-transparent px-1.5 py-1.5 text-sm font-semibold tabular-nums hover:border-borde"
-                  aria-label="Año" [value]="vista().a" (change)="irA(+$any($event.target).value, vista().m)">
-            @for (a of anios(); track a) { <option [value]="a" [selected]="a === vista().a">{{ a }}</option> }
-          </select>
+          <app-selector compacto class="min-w-0 flex-1" etiqueta="Mes" [opciones]="opcionesMes" [valor]="'' + vista().m"
+                        (valorChange)="irA(vista().a, +$event)" />
+          <app-selector compacto class="w-[88px] shrink-0" etiqueta="Año" [opciones]="opcionesAnio()" [valor]="'' + vista().a"
+                        (valorChange)="irA(+$event, vista().m)" />
           <button type="button" class="flex size-9 cursor-pointer items-center justify-center rounded-lg text-gris hover:bg-fondo hover:text-tinta"
                   aria-label="Mes siguiente" (click)="mover(1)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
@@ -137,7 +135,8 @@ export class Fecha {
   readonly max = input('');
   private readonly maximo = computed(() => this.max() || `${new Date().getFullYear() + 5}-12-31`);
 
-  protected readonly meses = MESES;
+  protected readonly opcionesMes: OpcionSelector[] = MESES.map((n, i) => ({ valor: String(i), texto: n }));
+  protected readonly opcionesAnio = computed<OpcionSelector[]>(() => this.anios().map((a) => ({ valor: String(a), texto: String(a) })));
   protected readonly dias = DIAS;
   protected readonly hoyIso = (() => {
     const h = new Date();
@@ -240,6 +239,11 @@ export class Fecha {
     this.ubicar();
   }
 
+  /** Esc cierra el calendario, salvo que lo haya usado una lista de mes/año abierta. */
+  protected escape(e: Event): void {
+    if (!e.defaultPrevented) this.cerrar(true);
+  }
+
   protected cerrar(enfocar = false): void {
     if (!this.abierto()) return;
     this.abierto.set(false);
@@ -250,7 +254,7 @@ export class Fecha {
   protected ubicar(): void {
     if (!this.abierto()) return;
     const r = this.campo().nativeElement.getBoundingClientRect();
-    const [ancho, alto] = [296, 372];
+    const [ancho, alto] = [312, 372];
     const left = Math.max(8, Math.min(r.left, window.innerWidth - ancho - 8));
     const abajo = r.bottom + 6;
     const top = abajo + alto > window.innerHeight && r.top - alto - 6 > 8 ? r.top - alto - 6 : abajo;

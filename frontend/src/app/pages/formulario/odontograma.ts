@@ -5,6 +5,7 @@ import {
   nombreDiente, normalizar, posicion,
 } from '../../core/odonto';
 import { Fecha } from '../../shared/fecha';
+import { OpcionSelector, Selector } from '../../shared/selector';
 import { Icono } from '../../shared/icono';
 
 const SELECCIONAR = '__seleccionar';
@@ -27,7 +28,7 @@ interface VistaDiente {
 @Component({
   selector: 'app-odontograma',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icono, Fecha],
+  imports: [Icono, Fecha, Selector],
   host: { class: 'flex flex-wrap items-start gap-4 sm:gap-6' },
   template: `
     <div class="flex w-full min-w-0 flex-col gap-4 lg:w-auto lg:flex-[999_1_640px]">
@@ -189,16 +190,10 @@ interface VistaDiente {
 
         @if (!soloLectura()) {
           <div class="flex flex-col gap-2 rounded-lg bg-fondo p-3">
-            <label class="etiqueta">Agregar hallazgo
-              <select class="entrada" [value]="nuevo()" (change)="nuevo.set($any($event.target).value); carasNuevas.set([])">
-                <option value="">Elegir…</option>
-                @for (g of grupos(); track g.titulo) {
-                  <optgroup [label]="g.titulo">
-                    @for (h of g.lista; track h.id) { <option [value]="h.id">{{ h.codigo }} · {{ h.nombre }}</option> }
-                  </optgroup>
-                }
-              </select>
-            </label>
+            <div class="etiqueta">Agregar hallazgo
+              <app-selector [opciones]="opcionesHallazgo()" [valor]="nuevo()" etiqueta="Agregar hallazgo" placeholder="Elegir hallazgo…"
+                            (valorChange)="nuevo.set($event); carasNuevas.set([])" />
+            </div>
             @if (catalogo().get(nuevo())?.aplica === 'cara') {
               <div class="flex flex-wrap gap-1.5" role="group" aria-label="Caras">
                 @for (c of caras; track c) {
@@ -264,6 +259,11 @@ export class Odontograma {
   protected readonly datos = computed(() => normalizar(this.valor()));
   private readonly piezas = computed(() => this.datos().piezas ?? {});
   protected readonly catalogo = computed(() => new Map(this.seccion().hallazgos.map((h) => [h.id, h])));
+  /** Opciones del selector de hallazgos (con el código en su color). */
+  protected readonly opcionesHallazgo = computed<OpcionSelector[]>(() =>
+    this.grupos().flatMap((g) => g.lista.map((h) => ({ valor: h.id, texto: h.nombre, grupo: g.titulo, insignia: h.codigo, color: h.color }))),
+  );
+
   protected readonly grupos = computed(() => [
     { titulo: 'Por cara del diente', lista: this.seccion().hallazgos.filter((h) => h.aplica === 'cara') },
     { titulo: 'Toda la pieza', lista: this.seccion().hallazgos.filter((h) => h.aplica !== 'cara') },

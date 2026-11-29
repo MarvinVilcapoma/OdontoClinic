@@ -8,6 +8,7 @@ import * as pdfjs from 'pdfjs-dist';
 import { Api, descargarArchivo, mensajeError } from '../../core/api';
 import { BotonMenu } from '../../shared/boton-menu';
 import { Icono } from '../../shared/icono';
+import { OpcionSelector, Selector } from '../../shared/selector';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.mjs', document.baseURI).toString();
 
@@ -32,7 +33,7 @@ const ESTADO_INICIAL = typeof matchMedia !== 'undefined' && matchMedia('(pointer
 @Component({
   selector: 'app-anotar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icono, BotonMenu],
+  imports: [RouterLink, Icono, BotonMenu, Selector],
   host: { '(window:keydown)': 'tecla($event)', '(window:resize)': 'alRedimensionar()' },
   template: `
     <div class="flex min-h-dvh flex-col bg-[#E9EEEE]">
@@ -86,11 +87,10 @@ const ESTADO_INICIAL = typeof matchMedia !== 'undefined' && matchMedia('(pointer
               </button>
             }
           </div>
-          <label class="flex items-center gap-2 text-[13px] text-tinta-3">Letra
-            <select class="entrada w-20! py-1.5!" (change)="cambiarLetra(+$any($event.target).value)">
-              @for (t of letras; track t) { <option [value]="t" [selected]="t === tamanoLetra()">{{ t }}</option> }
-            </select>
-          </label>
+          <div class="flex items-center gap-2 text-[13px] text-tinta-3">Letra
+            <app-selector compacto class="w-24" etiqueta="Tamaño de letra" [opciones]="opcionesLetra" [valor]="'' + tamanoLetra()"
+                          (valorChange)="cambiarLetra(+$event)" />
+          </div>
           <label class="flex min-h-9 cursor-pointer items-center gap-2 text-[13px] text-tinta-3">
             <input type="checkbox" class="size-4 accent-marca" [checked]="relleno()" (change)="cambiarRelleno($any($event.target).checked)" />
             Relleno
@@ -145,6 +145,7 @@ export class Anotar {
   protected readonly colores = COLORES;
   protected readonly grosores = GROSORES;
   protected readonly letras = [8, 10, 12, 14, 18, 24, 32];
+  protected readonly opcionesLetra: OpcionSelector[] = this.letras.map((t) => ({ valor: String(t), texto: t + ' pt' }));
 
   protected readonly herramienta = signal<Herramienta>(ESTADO_INICIAL);
   protected readonly color = signal(COLORES[0]);
