@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Api, abrirPdf, mensajeError } from '../../core/api';
 import { Datos, DatosOdontograma, FirmaInfo, HistoriaDetalle, Seccion } from '../../core/modelos';
 import { calcularEdad, evaluar } from '../../core/progreso';
+import { BotonMenu } from '../../shared/boton-menu';
 import { Icono } from '../../shared/icono';
 import { Campo } from './campo';
 import { Evoluciones } from './evoluciones';
@@ -23,7 +24,7 @@ type EstadoGuardado = 'guardado' | 'pendiente' | 'guardando' | 'error';
 @Component({
   selector: 'app-formulario',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, Icono, Campo, VistaPdf, Odontograma, Evoluciones, SeccionFirmas],
+  imports: [NgTemplateOutlet, RouterLink, Icono, BotonMenu, Campo, VistaPdf, Odontograma, Evoluciones, SeccionFirmas],
   host: { '(window:beforeunload)': 'alSalir($event)' },
   template: `
     @if (carga.error()) {
@@ -34,7 +35,8 @@ type EstadoGuardado = 'guardado' | 'pendiente' | 'guardando' | 'error';
     } @else if (formato() && seccionActual(); as s) {
       @let f = formato()!;
       <div class="flex min-h-dvh flex-col">
-        <header class="z-10 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-borde bg-white px-4 py-2 sm:sticky sm:top-0 sm:py-2.5 sm:px-7">
+        <header class="z-20 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-borde bg-white/90 px-4 py-2 backdrop-blur sm:sticky sm:top-0 sm:py-2.5 sm:px-6">
+          <app-boton-menu />
           @if (esOdontograma() && anterior()) {
             <a [routerLink]="['/historias', id(), 'seccion', anterior()!.id]" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium no-underline">
               <app-icono nombre="atras" /> <span class="hidden sm:inline">Volver al formulario</span><span class="sm:hidden">Atrás</span>
@@ -101,7 +103,7 @@ type EstadoGuardado = 'guardado' | 'pendiente' | 'guardando' | 'error';
 
           <!-- Laptop: lista lateral -->
           @if (!esOdontograma()) {
-            <nav aria-label="Secciones del formato" class="tarjeta hidden max-w-[250px] flex-[1_1_210px] lg:flex lg:flex-col">
+            <nav aria-label="Secciones del formato" class="tarjeta sticky top-20 hidden max-h-[calc(100dvh-6rem)] max-w-[250px] flex-[1_1_210px] overflow-y-auto lg:flex lg:flex-col">
               <ng-container *ngTemplateOutlet="listaSecciones; context: { cerrar: null }" />
             </nav>
           }
@@ -175,7 +177,7 @@ type EstadoGuardado = 'guardado' | 'pendiente' | 'guardando' | 'error';
           </main>
 
           @if (!anchoCompleto()) {
-            <aside aria-label="Vista previa del PDF" class="hidden max-w-[330px] flex-[1_1_280px] lg:block">
+            <aside aria-label="Vista previa del PDF" class="sticky top-20 hidden max-w-[340px] flex-[1_1_280px] lg:block 2xl:max-w-[400px]">
               <app-vista-pdf [historiaId]="id()" [pagina]="s.pagina" [paginas]="f.paginas" [version]="guardados()" />
             </aside>
           }

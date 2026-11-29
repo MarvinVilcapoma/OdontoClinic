@@ -61,7 +61,7 @@ function enmascarar(t: string): string {
       <input #campo type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10"
              class="entrada pr-11 tabular-nums" [class.py-2!]="compacto()" [class.text-sm!]="compacto()"
              [value]="texto()" [disabled]="disabled()" [attr.aria-label]="etiqueta() || null"
-             [attr.aria-invalid]="invalida() || null"
+             [attr.aria-invalid]="aviso() ? true : null"
              (input)="escribir($any($event.target))" (blur)="salir()" (keydown.alt.arrowdown)="abrir()" />
       <button type="button" class="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-[10px] text-gris hover:text-marca disabled:cursor-default disabled:opacity-50"
               [disabled]="disabled()" [attr.aria-label]="'Abrir calendario' + (etiqueta() ? ': ' + etiqueta() : '')"
@@ -71,13 +71,13 @@ function enmascarar(t: string): string {
         </svg>
       </button>
     </div>
-    @if (invalida()) {
-      <span class="mt-1 block text-xs font-normal text-error">Fecha no válida. Usa dd/mm/aaaa.</span>
+    @if (aviso()) {
+      <span class="mt-1 block text-xs font-normal text-error" role="alert">{{ aviso() }}</span>
     }
 
     @if (abierto()) {
       <div #pop role="dialog" aria-label="Elegir fecha"
-           class="fixed z-50 w-[296px] rounded-2xl border border-borde bg-white p-3 text-tinta shadow-[0_12px_32px_rgba(15,23,42,.16)]"
+           class="emerge fixed z-50 w-[296px] rounded-2xl border border-borde bg-white p-3 text-tinta shadow-[0_12px_32px_rgba(15,23,42,.16)]"
            [style.top.px]="pos().top" [style.left.px]="pos().left">
         <div class="mb-2 flex items-center gap-1">
           <button type="button" class="flex size-9 cursor-pointer items-center justify-center rounded-lg text-gris hover:bg-fondo hover:text-tinta"
@@ -109,13 +109,14 @@ function enmascarar(t: string): string {
                     [class.bg-marca]="c.iso === valor()" [class.text-white]="c.iso === valor()" [class.font-semibold]="c.iso === valor() || c.hoy"
                     [class.ring-1]="c.hoy && c.iso !== valor()" [class.ring-marca]="c.hoy && c.iso !== valor()"
                     [attr.aria-label]="c.etiqueta" [attr.aria-pressed]="c.iso === valor()"
+                    [disabled]="!c.permitida" [class.opacity-30]="!c.permitida" [class.cursor-not-allowed!]="!c.permitida"
                     (click)="elegir(c.iso)">{{ c.d }}</button>
           }
         </div>
 
         <div class="mt-2 flex items-center justify-between border-t border-linea pt-2">
           <button type="button" class="min-h-9 cursor-pointer rounded-lg px-2.5 text-sm font-medium text-gris hover:bg-fondo hover:text-tinta" (click)="elegir('')">Borrar</button>
-          <button type="button" class="min-h-9 cursor-pointer rounded-lg px-2.5 text-sm font-semibold text-marca hover:bg-marca-suave" (click)="elegir(hoyIso)">Hoy</button>
+          <button type="button" class="min-h-9 cursor-pointer rounded-lg px-2.5 text-sm font-semibold text-marca hover:bg-marca-suave" [disabled]="!enRango(hoyIso)" (click)="elegir(hoyIso)">Hoy</button>
         </div>
       </div>
     }
@@ -128,9 +129,13 @@ export class Fecha {
   readonly etiqueta = input('');
   /** Versión más baja, para tablas. */
   readonly compacto = input(false, { transform: booleanAttribute });
-  /** Años que ofrece el calendario. */
-  readonly desde = input(1920);
-  readonly hasta = input(new Date().getFullYear() + 2);
+  /**
+   * Rango permitido (ISO). Nunca antes de 1901: así no se cuela el "01/01/1900"
+   * que algunos sistemas usan como fecha vacía. "max" vacío = hasta 5 años adelante.
+   */
+  readonly min = input('1901-01-01');
+  readonly max = input('');
+  private readonly maximo = computed(() => this.max() || `${new Date().getFullYear() + 5}-12-31`);
 
   protected readonly meses = MESES;
   protected readonly dias = DIAS;
@@ -144,7 +149,8 @@ export class Fecha {
 
   /** Lo que se ve en el campo (puede estar a medias). */
   protected readonly texto = signal('');
-  protected readonly invalida = signal(false);
+  /** Mensaje de error bajo el campo. */
+  protected readonly aviso = signal('');
   protected readonly abierto = signal(false);
   protected readonly vista = signal({ a: new Date().getFullYear(), m: new Date().getMonth() });
   protected readonly pos = signal({ top: 0, left: 0 });
@@ -152,7 +158,7 @@ export class Fecha {
   protected readonly anios = computed(() => {
     const r: number[] = [];
     const a = this.vista().a;
-    const [ini, fin] = [Math.min(this.desde(), a), Math.max(this.hasta(), a)];
+    const [ini, fin] = [Math.min(+this.min().slice(0, 4), a), Math.max(+this.maximo().slice(0, 4), a)];
     for (let x = fin; x >= ini; x--) r.push(x);
     return r;
   });
@@ -160,7 +166,7 @@ export class Fecha {
   protected readonly celdas = computed(() => {
     const { a, m } = this.vista();
     const primero = (new Date(a, m, 1).getDay() + 6) % 7; // lunes = 0
-    const r: { iso: string; d: number; mes: boolean; hoy: boolean; etiqueta: string }[] = [];
+    const r: { iso: string; d: number; mes: boolean; hoy: boolean; permitida: boolean; etiqueta: string }[] = [];
     for (let i = 0; i < 42; i++) {
       const f = new Date(a, m, 1 - primero + i);
       const v = iso(f.getFullYear(), f.getMonth(), f.getDate());
@@ -169,6 +175,7 @@ export class Fecha {
         d: f.getDate(),
         mes: f.getMonth() === m,
         hoy: v === this.hoyIso,
+        permitida: this.enRango(v),
         etiqueta: `${f.getDate()} de ${MESES[f.getMonth()].toLowerCase()} de ${f.getFullYear()}`,
       });
     }
@@ -184,7 +191,7 @@ export class Fecha {
       this.ultimo = v;
       untracked(() => {
         this.texto.set(aTexto(v));
-        this.invalida.set(false);
+        this.aviso.set('');
       });
     });
   }
@@ -202,20 +209,26 @@ export class Fecha {
     const t = enmascarar(el.value);
     if (t !== el.value) el.value = t;
     this.texto.set(t);
-    this.invalida.set(false);
+    this.aviso.set('');
     if (t === '') this.emitir('');
     else {
       const v = aIso(t);
-      if (v) this.emitir(v);
+      if (v && this.enRango(v)) this.emitir(v);
     }
+  }
+
+  protected enRango(v: string): boolean {
+    return v >= this.min() && v <= this.maximo();
   }
 
   protected salir(): void {
     const t = this.texto();
     if (t === '') return;
     const v = aIso(t);
-    if (v) this.texto.set(aTexto(v));
-    else this.invalida.set(true);
+    if (!v) this.aviso.set('Fecha no válida. Usa dd/mm/aaaa.');
+    else if (!this.enRango(v))
+      this.aviso.set(v < this.min() ? `La fecha no puede ser anterior al ${aTexto(this.min())}.` : `La fecha no puede ser posterior al ${aTexto(this.maximo())}.`);
+    else this.texto.set(aTexto(v));
   }
 
   protected abrir(): void {
@@ -264,7 +277,7 @@ export class Fecha {
 
   protected elegir(v: string): void {
     this.texto.set(aTexto(v));
-    this.invalida.set(false);
+    this.aviso.set('');
     this.emitir(v);
     this.cerrar(true);
   }

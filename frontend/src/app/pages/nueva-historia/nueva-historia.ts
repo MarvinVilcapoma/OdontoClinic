@@ -5,6 +5,7 @@ import { Api, mensajeError } from '../../core/api';
 import { PacienteResumen } from '../../core/modelos';
 import { Fecha } from '../../shared/fecha';
 import { Hora } from '../../shared/hora';
+import { BotonMenu } from '../../shared/boton-menu';
 import { Icono } from '../../shared/icono';
 
 function hoy(): string {
@@ -17,25 +18,26 @@ function ahora(): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-/** Pantalla 2 · Nueva historia — elegir formato y datos de apertura. */
+/** Pantalla 2 Â· Nueva historia â€” elegir formato y datos de apertura. */
 @Component({
   selector: 'app-nueva-historia',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icono, Fecha, Hora],
+  imports: [FormsModule, RouterLink, Icono, BotonMenu, Fecha, Hora],
   template: `
     <div class="flex min-h-dvh flex-col">
-      <header class="flex flex-wrap items-center gap-4 border-b border-borde bg-white px-4 py-4 sm:px-8">
+      <header class="sticky top-0 z-20 flex h-16 flex-wrap items-center gap-4 border-b border-borde bg-white/90 px-4 backdrop-blur sm:px-6">
+        <app-boton-menu />
         <a routerLink="/" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium no-underline">
           <app-icono nombre="atras" /> Historias
         </a>
-        <span class="font-display text-lg font-semibold">Nueva historia clínica</span>
+        <span class="font-display text-lg font-semibold">Nueva historia clÃ­nica</span>
       </header>
 
-      <main class="mx-auto flex w-full max-w-[960px] flex-col gap-8 px-4 py-9 sm:px-6">
+      <main class="mx-auto flex w-full max-w-[1200px] flex-col gap-8 px-4 py-9 sm:px-6">
         <section class="flex flex-col gap-3.5">
           <div>
             <h1 class="font-display text-[26px] font-semibold">1. Paciente</h1>
-            <p class="mt-1.5 text-sm text-gris">Si el paciente ya vino antes, búscalo por DNI o nombre para no registrarlo dos veces.</p>
+            <p class="mt-1.5 text-sm text-gris">Si el paciente ya vino antes, bÃºscalo por DNI o nombre para no registrarlo dos veces.</p>
           </div>
           <div class="flex flex-wrap gap-2" role="group" aria-label="Tipo de paciente">
             <button type="button" class="chip" [attr.aria-pressed]="!modoExistente()" (click)="modoExistente.set(false); pacienteElegido.set(null)">Paciente nuevo</button>
@@ -46,7 +48,7 @@ function ahora(): string {
               <div class="tarjeta flex flex-wrap items-center gap-3 border-marca! p-4">
                 <div class="flex min-w-0 flex-1 flex-col">
                   <span class="font-medium">{{ p.nombre }}</span>
-                  <span class="text-xs text-gris">DNI {{ p.dni ?? "—" }} · {{ p.historias }} historia(s) anteriores</span>
+                  <span class="text-xs text-gris">DNI {{ p.dni ?? "â€”" }} Â· {{ p.historias }} historia(s) anteriores</span>
                 </div>
                 <button type="button" class="btn-secundario min-h-10! px-3! text-sm" (click)="pacienteElegido.set(null)">Cambiar</button>
               </div>
@@ -55,19 +57,19 @@ function ahora(): string {
                 <label class="etiqueta">Buscar por DNI, nombre o celular
                   <input class="entrada" type="search" (input)="buscarPaciente($any($event.target).value)" autocomplete="off" />
                 </label>
-                @if (encontrados.isLoading()) { <p class="text-sm text-gris">Buscando…</p> }
+                @if (encontrados.isLoading()) { <p class="text-sm text-gris">Buscandoâ€¦</p> }
                 <ul class="flex flex-col">
                   @for (p of encontrados.value() ?? []; track p.id) {
                     <li>
                       <button type="button" class="flex min-h-12 w-full cursor-pointer flex-col items-start justify-center rounded-lg border-t border-linea px-2 text-left hover:bg-fondo"
                               (click)="pacienteElegido.set(p)">
                         <span class="text-sm font-medium">{{ p.nombre }}</span>
-                        <span class="text-xs text-gris">DNI {{ p.dni ?? "—" }}@if (p.celular) { · {{ p.celular }} }</span>
+                        <span class="text-xs text-gris">DNI {{ p.dni ?? "â€”" }}@if (p.celular) { Â· {{ p.celular }} }</span>
                       </button>
                     </li>
                   } @empty {
                     @if (terminoPaciente() && !encontrados.isLoading()) {
-                      <li class="text-sm text-gris">No se encontró. Revisa el DNI o elige «Paciente nuevo».</li>
+                      <li class="text-sm text-gris">No se encontrÃ³. Revisa el DNI o elige Â«Paciente nuevoÂ».</li>
                     }
                   }
                 </ul>
@@ -80,7 +82,7 @@ function ahora(): string {
           <div>
             <h2 class="font-display text-[22px] font-semibold">2. Elige el formato</h2>
             <p class="mt-1.5 text-sm text-gris">
-              Se usa el formato oficial del centro odontológico; el PDF final sale con la misma estructura, con tus datos escritos encima.
+              Se usa el formato oficial del centro odontolÃ³gico; el PDF final sale con la misma estructura, con tus datos escritos encima.
             </p>
           </div>
 
@@ -102,7 +104,7 @@ function ahora(): string {
                 </div>
                 <div class="flex flex-1 flex-col gap-1.5">
                   <span class="font-display text-[19px] font-semibold">{{ f.nombre }}</span>
-                  <span class="text-[13px] text-gris">{{ f.detalle }} · {{ f.paginas }} páginas</span>
+                  <span class="text-[13px] text-gris">{{ f.detalle }} Â· {{ f.paginas }} pÃ¡ginas</span>
                   <span class="text-xs text-gris-2">{{ f.codigo }}</span>
                 </div>
                 @if (formato() === f.id) {
@@ -119,8 +121,8 @@ function ahora(): string {
         <section class="flex flex-col gap-3.5">
           <h2 class="font-display text-[22px] font-semibold">3. Datos de apertura</h2>
           <div class="tarjeta grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-5 gap-y-[18px] p-6">
-            <label class="etiqueta">N° de historia clínica
-              <input type="text" value="Se asigna automáticamente" readonly class="entrada-lectura" />
+            <label class="etiqueta">NÂ° de historia clÃ­nica
+              <input type="text" value="Se asigna automÃ¡ticamente" readonly class="entrada-lectura" />
             </label>
             <label class="etiqueta">Fecha de registro
               <app-fecha [(valor)]="fecha" />
@@ -135,7 +137,7 @@ function ahora(): string {
               <span class="text-[13px] font-medium text-tinta-3" id="tipo-hc">Tipo de HC</span>
               <div class="flex flex-wrap gap-2" role="group" aria-labelledby="tipo-hc">
                 <button type="button" class="chip" [attr.aria-pressed]="tipo() === 'integral'" (click)="tipo.set('integral')">Tratamiento integral</button>
-                <button type="button" class="chip" [attr.aria-pressed]="tipo() === 'especifico'" (click)="tipo.set('especifico')">Tratamiento específico</button>
+                <button type="button" class="chip" [attr.aria-pressed]="tipo() === 'especifico'" (click)="tipo.set('especifico')">Tratamiento especÃ­fico</button>
               </div>
             </div>
           </div>
@@ -148,7 +150,7 @@ function ahora(): string {
         <div class="flex flex-wrap justify-end gap-3">
           <a routerLink="/" class="btn-secundario">Cancelar</a>
           <button type="button" class="btn-primario" (click)="empezar()" [disabled]="creando() || !formato() || (modoExistente() && !pacienteElegido())">
-            {{ creando() ? 'Creando…' : 'Empezar a llenar' }}
+            {{ creando() ? 'Creandoâ€¦' : 'Empezar a llenar' }}
             <app-icono nombre="siguiente" [grosor]="2.2" />
           </button>
         </div>
@@ -181,7 +183,7 @@ export class NuevaHistoria {
   protected operador = '';
 
   constructor() {
-    // Viene desde Pacientes › Nueva historia: se preselecciona el paciente.
+    // Viene desde Pacientes â€º Nueva historia: se preselecciona el paciente.
     effect(() => {
       const id = this.paciente();
       if (!id) return;

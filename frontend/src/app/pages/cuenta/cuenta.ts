@@ -9,14 +9,15 @@ import { TEMAS, Temas } from '../../core/tema';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule],
   template: `
-    <div class="flex max-w-[640px] flex-col gap-7">
-      <header>
+    <div class="grid items-start gap-6 xl:grid-cols-2">
+      <header class="xl:col-span-2">
         <h1 class="font-display text-[30px] font-semibold">Mi cuenta</h1>
         @if (yo.value(); as y) {
           <p class="mt-1 text-sm text-gris">Usuario <strong>&#64;{{ y.usuario }}</strong> · rol {{ y.rol }}</p>
         }
       </header>
 
+      <div class="flex flex-col gap-6">
       <form class="tarjeta flex flex-col gap-4 p-5 sm:p-6" (ngSubmit)="guardarNombre()">
         <h2 class="font-display text-lg font-semibold">Datos</h2>
         <label class="etiqueta">Nombre completo (aparece en las historias y en el PDF)
@@ -42,6 +43,7 @@ import { TEMAS, Temas } from '../../core/tema';
         }
         <button type="submit" class="btn-primario self-start" [disabled]="trabajando()">Cambiar contraseña</button>
       </form>
+      </div>
 
       <section class="tarjeta flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="titulo-tema">
         <div>

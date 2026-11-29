@@ -259,6 +259,74 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+/* Usa "translate" (no "transform") para no anular el efecto de elevar al pasar el mouse. */
+@keyframes entrar {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: none; }
+}
+@keyframes emerger {
+  from { opacity: 0; transform: translateY(-4px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes desvanecer {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* ───────── Animaciones de la interfaz ───────── */
+/* Cada página entra suave al navegar. */
+router-outlet + * {
+  display: block;
+  animation: entrar .32s cubic-bezier(.2, .7, .2, 1) both;
+}
+/* Tarjetas y filas aparecen en cascada. */
+.tarjeta {
+  animation: entrar .4s cubic-bezier(.2, .7, .2, 1) both;
+}
+.tarjeta:nth-child(2) { animation-delay: .04s; }
+.tarjeta:nth-child(3) { animation-delay: .08s; }
+.tarjeta:nth-child(4) { animation-delay: .12s; }
+.tarjeta:nth-child(n + 5) { animation-delay: .16s; }
+tbody tr {
+  animation: aparecer .35s ease-out both;
+}
+tbody tr:nth-child(2) { animation-delay: .03s; }
+tbody tr:nth-child(3) { animation-delay: .06s; }
+tbody tr:nth-child(4) { animation-delay: .09s; }
+tbody tr:nth-child(n + 5) { animation-delay: .12s; }
+/* Tarjetas que son enlaces: se elevan al pasar el mouse. */
+a.tarjeta, button.tarjeta {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+a.tarjeta:hover, button.tarjeta:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--color-marca) 35%, var(--color-borde));
+  box-shadow: 0 10px 24px rgba(15, 23, 42, .08);
+}
+.chip:active:not(:disabled), .btn-primario:active:not(:disabled), .btn-secundario:active:not(:disabled) {
+  transform: scale(.98);
+}
+.chip[aria-pressed="true"] {
+  animation: emerger .18s ease-out;
+}
+.emerge {
+  animation: emerger .16s ease-out both;
+  transform-origin: top left;
+}
+.arranque.saliendo {
+  animation: desvanecer .35s ease-in forwards;
+}
+.arranque.saliendo .arranque-logo {
+  animation: none;
+  transform: scale(1.15);
+  transition: transform .35s ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+  }
+}
 @keyframes latido {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.07); }

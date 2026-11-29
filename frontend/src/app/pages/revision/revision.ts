@@ -4,13 +4,14 @@ import { Router, RouterLink } from '@angular/router';
 import { Api, VersionOdontograma, abrirPdf, descargarArchivo, mensajeError } from '../../core/api';
 import { DocumentoInfo, EstadoSeccion } from '../../core/modelos';
 import { evaluar } from '../../core/progreso';
+import { BotonMenu } from '../../shared/boton-menu';
 import { Icono } from '../../shared/icono';
 
 /** Pantalla 5 · Revisión y PDF final. */
 @Component({
   selector: 'app-revision',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icono],
+  imports: [RouterLink, Icono, BotonMenu],
   template: `
     @if (carga.error()) {
       <div class="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
@@ -19,7 +20,8 @@ import { Icono } from '../../shared/icono';
       </div>
     } @else if (carga.value(); as v) {
       <div class="flex min-h-dvh flex-col">
-        <header class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-borde bg-white px-4 py-2.5 sm:px-7">
+        <header class="sticky top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-borde bg-white/90 px-4 py-2.5 backdrop-blur sm:px-6">
+          <app-boton-menu />
           <a routerLink="/" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium no-underline">
             <app-icono nombre="atras" /> Historias
           </a>

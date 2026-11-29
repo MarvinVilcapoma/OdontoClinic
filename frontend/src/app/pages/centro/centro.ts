@@ -8,7 +8,7 @@ import { Api, Centro, ModoLogo, mensajeError } from '../../core/api';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule],
   template: `
-    <div class="flex max-w-[720px] flex-col gap-7">
+    <div class="flex max-w-[960px] flex-col gap-7">
       <header>
         <h1 class="font-display text-[30px] font-semibold">Centro y logo</h1>
         <p class="mt-1 text-sm text-gris">

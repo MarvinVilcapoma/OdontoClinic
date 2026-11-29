@@ -10,7 +10,7 @@ import { Icono } from './shared/icono';
   template: `
     <router-outlet />
     @if (carga.visible()) {
-      <div class="arranque animate-[aparecer_.2s_ease-out]" role="status" aria-live="polite">
+      <div class="arranque animate-[aparecer_.2s_ease-out]" [class.saliendo]="carga.saliendo()" role="status" aria-live="polite">
         <div class="arranque-logo"><app-icono nombre="diente" [tamano]="34" [grosor]="1.8" /></div>
         <div class="arranque-nombre">OdontoClinic</div>
         <div class="arranque-barra"></div>

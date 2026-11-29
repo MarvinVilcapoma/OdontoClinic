@@ -155,7 +155,7 @@ type Fila = Record<string, string>;
 
       @case ('fecha') {
         <label class="etiqueta">{{ c.label }}@if (c.requerido) {<span class="sr-only"> (obligatorio)</span>}
-          <app-fecha [valor]="texto()" [disabled]="soloLectura()" (valorChange)="cambio.emit($event)" />
+          <app-fecha [valor]="texto()" [disabled]="soloLectura()" [max]="c.id.includes('nacimiento') ? hoy : ''" (valorChange)="cambio.emit($event)" />
         </label>
       }
 
@@ -181,6 +181,9 @@ export class Campo {
   readonly edad = input('');
   readonly soloLectura = input(false);
   readonly cambio = output<unknown>();
+
+  /** Hoy en ISO: una fecha de nacimiento no puede ser futura. */
+  protected readonly hoy = new Date().toLocaleDateString('en-CA');
 
   protected readonly anchoCompleto = computed(() => {
     const c = this.campo();

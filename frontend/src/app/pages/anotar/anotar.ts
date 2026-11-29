@@ -6,6 +6,7 @@ import { Canvas, Ellipse, FabricObject, IText, Line, Path, PencilBrush, Rect, Te
 import { PDFDocument } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist';
 import { Api, descargarArchivo, mensajeError } from '../../core/api';
+import { BotonMenu } from '../../shared/boton-menu';
 import { Icono } from '../../shared/icono';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.mjs', document.baseURI).toString();
@@ -31,11 +32,12 @@ const ESTADO_INICIAL = typeof matchMedia !== 'undefined' && matchMedia('(pointer
 @Component({
   selector: 'app-anotar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icono],
+  imports: [RouterLink, Icono, BotonMenu],
   host: { '(window:keydown)': 'tecla($event)', '(window:resize)': 'alRedimensionar()' },
   template: `
     <div class="flex min-h-dvh flex-col bg-[#E9EEEE]">
       <header class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-borde bg-white px-4 py-2 sm:px-6">
+        <app-boton-menu />
         <a [routerLink]="['/historias', id(), 'revision']" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium no-underline">
           <app-icono nombre="atras" /> Revisión
         </a>

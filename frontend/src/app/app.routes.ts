@@ -60,27 +60,32 @@ export const routes: Routes = [
             title: 'Usuarios · OdontoClinic',
             loadComponent: () => import('./pages/usuarios/usuarios').then((m) => m.Usuarios),
           },
+          // Estas páginas traen su propia barra superior (con el botón de menú).
+          {
+            path: 'historias/nueva',
+            title: 'Nueva historia · OdontoClinic',
+            data: { propiaBarra: true },
+            loadComponent: () => import('./pages/nueva-historia/nueva-historia').then((m) => m.NuevaHistoria),
+          },
+          {
+            path: 'historias/:id/seccion/:seccion',
+            title: 'Llenado de la historia · OdontoClinic',
+            data: { propiaBarra: true },
+            loadComponent: () => import('./pages/formulario/formulario').then((m) => m.Formulario),
+          },
+          {
+            path: 'historias/:id/pdf',
+            title: 'Anotar PDF · OdontoClinic',
+            data: { propiaBarra: true },
+            loadComponent: () => import('./pages/anotar/anotar').then((m) => m.Anotar),
+          },
+          {
+            path: 'historias/:id/revision',
+            title: 'Revisión final · OdontoClinic',
+            data: { propiaBarra: true },
+            loadComponent: () => import('./pages/revision/revision').then((m) => m.Revision),
+          },
         ],
-      },
-      {
-        path: 'historias/nueva',
-        title: 'Nueva historia · OdontoClinic',
-        loadComponent: () => import('./pages/nueva-historia/nueva-historia').then((m) => m.NuevaHistoria),
-      },
-      {
-        path: 'historias/:id/seccion/:seccion',
-        title: 'Llenado de la historia · OdontoClinic',
-        loadComponent: () => import('./pages/formulario/formulario').then((m) => m.Formulario),
-      },
-      {
-        path: 'historias/:id/pdf',
-        title: 'Anotar PDF · OdontoClinic',
-        loadComponent: () => import('./pages/anotar/anotar').then((m) => m.Anotar),
-      },
-      {
-        path: 'historias/:id/revision',
-        title: 'Revisión final · OdontoClinic',
-        loadComponent: () => import('./pages/revision/revision').then((m) => m.Revision),
       },
     ],
   },
