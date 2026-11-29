@@ -197,6 +197,41 @@ export function descargarArchivo(blob: Blob, nombre: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+export type ResultadoCompartir = 'compartido' | 'cancelado' | 'descargado' | 'reintentar';
+
+/** ¿Este navegador puede compartir archivos (WhatsApp, correo, Drive… desde el menú del sistema)? */
+export function puedeCompartirArchivos(): boolean {
+  try {
+    const prueba = new File([new Uint8Array(1)], 'prueba.pdf', { type: 'application/pdf' });
+    return typeof navigator.share === 'function' && !!navigator.canShare?.({ files: [prueba] });
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Comparte un PDF con el menú del sistema (celular, Windows, macOS).
+ * - Si el navegador no lo permite (p. ej. Firefox en PC), lo descarga para adjuntarlo a mano.
+ * - Si pasó mucho tiempo desde el toque (el PDF tardó), el navegador exige otro toque: 'reintentar'.
+ */
+export async function compartirArchivo(blob: Blob, nombre: string, titulo: string): Promise<ResultadoCompartir> {
+  const archivo = new File([blob], nombre, { type: 'application/pdf' });
+  if (typeof navigator.share !== 'function' || !navigator.canShare?.({ files: [archivo] })) {
+    descargarArchivo(blob, nombre);
+    return 'descargado';
+  }
+  try {
+    await navigator.share({ files: [archivo], title: titulo, text: titulo });
+    return 'compartido';
+  } catch (e) {
+    const n = (e as DOMException)?.name;
+    if (n === 'AbortError') return 'cancelado';
+    if (n === 'NotAllowedError') return 'reintentar';
+    descargarArchivo(blob, nombre);
+    return 'descargado';
+  }
+}
+
 /**
  * Abre un PDF en una pestaña nueva (en celular lo muestra el visor del sistema).
  * La pestaña se abre antes de la descarga para que el navegador no la bloquee.

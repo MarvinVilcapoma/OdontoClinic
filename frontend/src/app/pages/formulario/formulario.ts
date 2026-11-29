@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { Api, abrirPdf, mensajeError } from '../../core/api';
+import { Api, abrirPdf, compartirArchivo, descargarArchivo, mensajeError } from '../../core/api';
 import { Datos, DatosOdontograma, FirmaInfo, HistoriaDetalle, Seccion } from '../../core/modelos';
 import { calcularEdad, evaluar } from '../../core/progreso';
 import { BotonMenu } from '../../shared/boton-menu';
@@ -66,6 +66,17 @@ type EstadoGuardado = 'guardado' | 'pendiente' | 'guardando' | 'error';
                 @default { Guardando… }
               }
             </span>
+            <div class="flex shrink-0 overflow-hidden rounded-[10px] border border-borde-2 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04)]" role="group" aria-label="PDF">
+              <button type="button" class="grid size-10 cursor-pointer place-items-center text-tinta-2 hover:bg-fondo hover:text-marca disabled:opacity-50"
+                      title="Descargar PDF" aria-label="Descargar PDF" (click)="descargarPdf()" [disabled]="abriendoPdf()">
+                <app-icono nombre="descargar" [tamano]="17" />
+              </button>
+              <button type="button" class="grid size-10 cursor-pointer place-items-center border-l border-borde-2 text-tinta-2 hover:bg-fondo hover:text-marca disabled:opacity-50"
+                      [title]="pdfListo() ? 'Compartir ahora' : 'Compartir PDF'" [attr.aria-label]="pdfListo() ? 'Compartir ahora' : 'Compartir PDF'"
+                      [class.bg-marca-suave]="pdfListo()" [class.text-marca]="pdfListo()" (click)="compartirPdf()" [disabled]="abriendoPdf()">
+                <app-icono nombre="compartir" [tamano]="17" />
+              </button>
+            </div>
             <button type="button" class="btn-secundario min-h-10! shrink-0 px-3! text-sm" (click)="verPdf()" [disabled]="abriendoPdf()">
               <app-icono nombre="ver" [tamano]="16" /> {{ abriendoPdf() ? 'Abriendo…' : 'Ver PDF' }}
             </button>
@@ -76,6 +87,12 @@ type EstadoGuardado = 'guardado' | 'pendiente' | 'guardando' | 'error';
           <p role="status" class="flex flex-wrap items-center gap-2 border-b border-borde bg-marca-suave px-4 py-2 text-sm text-marca-texto sm:px-7">
             Ese DNI ya estaba registrado: la historia se vinculó a la ficha de <strong>{{ vinculado() }}</strong>.
             <button type="button" class="min-h-8 cursor-pointer underline" (click)="vinculado.set(null)">Entendido</button>
+          </p>
+        }
+        @if (avisoPdf()) {
+          <p role="status" class="flex items-center gap-2 border-b border-borde bg-marca-suave px-4 py-2 text-sm text-marca-texto sm:px-6">
+            {{ avisoPdf() }}
+            <button type="button" class="min-h-8 cursor-pointer underline" (click)="avisoPdf.set('')">Cerrar</button>
           </p>
         }
         @if (errorPdf()) {
@@ -356,6 +373,52 @@ export class Formulario {
     if (this.repetir) {
       this.repetir = false;
       await this.guardar();
+    }
+  }
+
+  /** PDF generado que espera un segundo toque para compartirse (si la generación tardó). */
+  protected readonly pdfListo = signal<Blob | null>(null);
+  protected readonly avisoPdf = signal('');
+
+  private async pdfActual(): Promise<Blob> {
+    if (!this.soloLectura() && this.guardado() !== 'guardado') await this.guardar();
+    return this.api.pdf(this.id());
+  }
+
+  private nombrePdf(): string {
+    const h = this.carga.value()?.historia;
+    return `HC-${h?.numero ?? 'borrador'}-${(this.paciente() || 'paciente').split(',')[0].trim().replace(/\s+/g, '_')}.pdf`;
+  }
+
+  protected async descargarPdf(): Promise<void> {
+    this.abriendoPdf.set(true);
+    this.errorPdf.set('');
+    try {
+      descargarArchivo(await this.pdfActual(), this.nombrePdf());
+    } catch (e) {
+      this.errorPdf.set(mensajeError(e));
+    } finally {
+      this.abriendoPdf.set(false);
+    }
+  }
+
+  /** Comparte el PDF del borrador (WhatsApp, correo, Drive… desde el menú del sistema). */
+  protected async compartirPdf(): Promise<void> {
+    this.errorPdf.set('');
+    this.avisoPdf.set('');
+    const titulo = `Historia clínica N° ${this.carga.value()?.historia?.numero ?? ''} · ${this.paciente()}`;
+    let blob = this.pdfListo();
+    this.abriendoPdf.set(!blob);
+    try {
+      blob ??= await this.pdfActual();
+      const r = await compartirArchivo(blob, this.nombrePdf(), titulo);
+      this.pdfListo.set(r === 'reintentar' ? blob : null);
+      if (r === 'reintentar') this.avisoPdf.set('El PDF está listo: toca el botón de compartir otra vez para elegir la app.');
+      if (r === 'descargado') this.avisoPdf.set('Este navegador no permite compartir archivos: se descargó el PDF para que lo adjuntes.');
+    } catch (e) {
+      this.errorPdf.set(mensajeError(e));
+    } finally {
+      this.abriendoPdf.set(false);
     }
   }
 

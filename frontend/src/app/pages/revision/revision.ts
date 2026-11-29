@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
-import { Api, VersionOdontograma, abrirPdf, descargarArchivo, mensajeError } from '../../core/api';
+import { Api, ResultadoCompartir, VersionOdontograma, abrirPdf, compartirArchivo, descargarArchivo, mensajeError } from '../../core/api';
 import { DocumentoInfo, EstadoSeccion } from '../../core/modelos';
 import { evaluar } from '../../core/progreso';
 import { BotonMenu } from '../../shared/boton-menu';
@@ -99,6 +99,9 @@ import { Icono } from '../../shared/icono';
               @if (error()) {
                 <p role="alert" class="rounded-lg bg-[#FDECEA] px-3 py-2 text-[13px] text-error">{{ error() }}</p>
               }
+              @if (aviso()) {
+                <p role="status" class="rounded-lg bg-marca-suave px-3 py-2 text-[13px] text-marca-texto">{{ aviso() }}</p>
+              }
 
               <fieldset class="flex flex-col gap-1.5">
                 <legend class="mb-1.5 text-[13px] font-medium text-tinta-3">Odontograma en el PDF</legend>
@@ -117,13 +120,19 @@ import { Icono } from '../../shared/icono';
                 <app-icono nombre="descargar" [tamano]="20" [grosor]="2.2" />
                 {{ trabajando() ? 'Generando…' : completa() ? 'Descargar PDF' : 'Finalizar y descargar PDF' }}
               </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" class="btn-secundario min-h-11! px-2! text-sm" (click)="compartir()" [disabled]="trabajando()"
+                        [class.border-marca!]="listo()" [class.text-marca!]="listo()">
+                  <app-icono nombre="compartir" /> {{ listo() ? 'Compartir ahora' : 'Compartir' }}
+                </button>
+                <button type="button" class="btn-secundario min-h-11! px-2! text-sm" (click)="ver()" [disabled]="trabajando()">
+                  <app-icono nombre="ver" /> Ver / imprimir
+                </button>
+              </div>
               <a [routerLink]="['/historias', id(), 'pdf']" class="btn-secundario min-h-11! text-sm">
                 <app-icono nombre="firma" /> Anotar sobre el PDF (figuras y textos)
               </a>
               <div class="grid grid-cols-2 gap-2">
-                <button type="button" class="btn-secundario min-h-11! px-2! text-sm" (click)="ver()" [disabled]="trabajando()">
-                  <app-icono nombre="ver" /> Ver / imprimir
-                </button>
                 @if (completa()) {
                   @if (puedeReabrir()) {
                     <button type="button" class="btn-secundario min-h-11! px-2! text-sm" (click)="reabrir()" [disabled]="trabajando()">
@@ -149,6 +158,10 @@ import { Icono } from '../../shared/icono';
                     <li class="flex items-center gap-3 border-t border-linea py-2 text-sm">
                       <span class="font-medium">v{{ d.version }}</span>
                       <span class="flex-1 text-xs text-gris">{{ fechaHora(d.generadoEn) }} · {{ kb(d.tamanoBytes) }}</span>
+                      <button type="button" class="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-marca hover:bg-fondo"
+                              (click)="compartirVersion(d)" [attr.aria-label]="'Compartir versión ' + d.version" title="Compartir">
+                        <app-icono nombre="compartir" [tamano]="16" />
+                      </button>
                       <button type="button" class="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-lg px-2 text-[13px] font-medium text-marca hover:bg-fondo"
                               (click)="bajarVersion(d)" [attr.aria-label]="'Descargar versión ' + d.version">
                         <app-icono nombre="descargar" [tamano]="16" /> Descargar
@@ -212,6 +225,9 @@ export class Revision {
   protected readonly versionOdo = signal<VersionOdontograma>('oficial');
   protected readonly ayudaVersion = computed(() => this.versiones.find((v) => v.id === this.versionOdo())!.ayuda);
   protected readonly error = signal('');
+  protected readonly aviso = signal('');
+  /** PDF ya generado, esperando un segundo toque (el navegador lo exige si la generación tardó). */
+  protected readonly listo = signal<{ blob: Blob; nombre: string; clave: string } | null>(null);
   protected readonly confirmarEliminar = signal(false);
 
   protected readonly estados = computed<EstadoSeccion[]>(() => {
@@ -253,6 +269,61 @@ export class Revision {
     } finally {
       this.trabajando.set(false);
     }
+  }
+
+  private avisar(r: ResultadoCompartir): void {
+    this.aviso.set(
+      r === 'descargado'
+        ? 'Este navegador no permite compartir archivos: se descargó el PDF para que lo adjuntes en WhatsApp o en un correo.'
+        : r === 'reintentar'
+          ? 'El PDF está listo. Toca «Compartir» otra vez para elegir con qué app enviarlo.'
+          : '',
+    );
+  }
+
+  /** Comparte el PDF (menú del sistema: WhatsApp, correo, Drive…). */
+  protected async compartir(): Promise<void> {
+    this.error.set('');
+    const clave = 'actual-' + this.versionOdo();
+    const previo = this.listo();
+    if (previo && previo.clave === clave) {
+      const r = await compartirArchivo(previo.blob, previo.nombre, this.tituloCompartir());
+      if (r !== 'reintentar') this.listo.set(null);
+      return this.avisar(r);
+    }
+    this.trabajando.set(true);
+    try {
+      const blob = await this.api.pdf(this.id(), this.versionOdo());
+      const nombre = this.nombreArchivo();
+      const r = await compartirArchivo(blob, nombre, this.tituloCompartir());
+      this.listo.set(r === 'reintentar' ? { blob, nombre, clave } : null);
+      this.avisar(r);
+    } catch (e) {
+      this.error.set(mensajeError(e));
+    } finally {
+      this.trabajando.set(false);
+    }
+  }
+
+  protected async compartirVersion(d: DocumentoInfo): Promise<void> {
+    this.error.set('');
+    const h = this.carga.value()!.historia;
+    const clave = 'doc-' + d.id;
+    const previo = this.listo();
+    try {
+      const blob = previo?.clave === clave ? previo.blob : await this.api.documento(this.id(), d.id);
+      const nombre = `HC-${h.numero}-v${d.version}.pdf`;
+      const r = await compartirArchivo(blob, nombre, this.tituloCompartir());
+      this.listo.set(r === 'reintentar' ? { blob, nombre, clave } : null);
+      this.avisar(r);
+    } catch (e) {
+      this.error.set(mensajeError(e));
+    }
+  }
+
+  private tituloCompartir(): string {
+    const h = this.carga.value()!.historia;
+    return `Historia clínica N° ${h.numero} · ${h.paciente}`;
   }
 
   protected async ver(): Promise<void> {
