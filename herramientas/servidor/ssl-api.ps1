@@ -82,7 +82,9 @@ if ($Dominio) {
     Write-Host "Descargando win-acme..."
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $rel = Invoke-RestMethod "https://api.github.com/repos/win-acme/win-acme/releases/latest" -Headers @{ "User-Agent" = "odontoclinic" }
-    $zip = $rel.assets | Where-Object { $_.name -like "*x64.trimmed.zip" } | Select-Object -First 1
+    # El paquete principal se llamó "x64.trimmed" (v2.2) y luego "x64.pluggable" (v2.3+).
+    $zip = $rel.assets | Where-Object { $_.name -like "win-acme.*.x64.pluggable.zip" -or $_.name -like "win-acme.*.x64.trimmed.zip" } | Select-Object -First 1
+    if (-not $zip) { throw "No se encontró el paquete x64 de win-acme en $($rel.tag_name). Descárgalo de https://www.win-acme.com y descomprímelo en $wacs." }
     New-Item -ItemType Directory -Force $wacs | Out-Null
     Invoke-WebRequest $zip.browser_download_url -OutFile "$env:TEMP\win-acme.zip"
     Expand-Archive "$env:TEMP\win-acme.zip" -DestinationPath $wacs -Force
