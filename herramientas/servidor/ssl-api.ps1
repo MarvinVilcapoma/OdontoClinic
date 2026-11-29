@@ -39,6 +39,19 @@ if (-not (Get-Website -Name $Sitio -ErrorAction SilentlyContinue)) {
 }
 $idSitio = (Get-Website -Name $Sitio).Id
 
+# Seguridad: no tocar el puerto si lo usa OTRO sitio (se rompería esa otra aplicación).
+$otros = Get-Website | Where-Object { $_.Name -ne $Sitio } | ForEach-Object {
+  $n = $_.Name
+  $_.bindings.Collection | Where-Object { $_.bindingInformation -like "*:$($Puerto):*" } |
+    ForEach-Object { "$n -> $($_.protocol) $($_.bindingInformation)" }
+}
+if ($otros) {
+  Write-Host "El puerto $Puerto ya lo usa otro sitio. No se cambió nada:" -ForegroundColor Red
+  $otros | ForEach-Object { Write-Host "  $_" }
+  Write-Host "Quita ese enlace del otro sitio (si es seguro) o usa otro -Puerto." -ForegroundColor Yellow
+  exit 1
+}
+
 # 1. Quitar enlaces del puerto (el http que da ERR_SSL_PROTOCOL_ERROR y cualquiera con nombre de host).
 Get-WebBinding -Name $Sitio | Where-Object { $_.bindingInformation -like "*:$($Puerto):*" } | ForEach-Object {
   Write-Host "Quitando enlace $($_.protocol) $($_.bindingInformation)"
