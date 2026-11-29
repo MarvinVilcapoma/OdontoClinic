@@ -10,7 +10,7 @@ export interface Tema {
 }
 
 export const TEMAS: Tema[] = [
-  { id: 'turquesa', nombre: 'Turquesa', muestra: ['#0F2A30', '#0E6B66', '#F4F7F7'] },
+  { id: 'turquesa', nombre: 'Turquesa', muestra: ['#111827', '#0F766E', '#F5F7F9'] },
   { id: 'rosa-claro', nombre: 'Rosa claro', muestra: ['#FFFFFF', '#C2185B', '#FFF6F9'] },
   { id: 'rosa-oscuro', nombre: 'Rosa oscuro', muestra: ['#4A0E2B', '#AD1457', '#FBF2F5'] },
   { id: 'azul', nombre: 'Azul', muestra: ['#0F1E3D', '#1D4ED8', '#F4F7FC'] },

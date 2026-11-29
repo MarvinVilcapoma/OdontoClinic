@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { Campo as DefCampo } from '../../core/modelos';
+import { Fecha } from '../../shared/fecha';
+import { Hora } from '../../shared/hora';
 import { Icono } from '../../shared/icono';
 
 type Fila = Record<string, string>;
@@ -8,7 +10,7 @@ type Fila = Record<string, string>;
 @Component({
   selector: 'app-campo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icono],
+  imports: [Icono, Fecha, Hora],
   host: { '[class.col-span-full]': 'anchoCompleto()' },
   template: `
     @let c = campo();
@@ -72,8 +74,14 @@ type Fila = Record<string, string>;
                 </div>
                 @for (col of c.columnas; track col.id) {
                   <label class="etiqueta">{{ col.label }}
-                    <input class="entrada" [type]="tipoInput(col.tipo)" [value]="fila[col.id] ?? ''" [disabled]="soloLectura()"
-                           (input)="editarFila(i, col.id, $any($event.target).value)" />
+                    @switch (col.tipo) {
+                      @case ('fecha') { <app-fecha [valor]="fila[col.id] ?? ''" [disabled]="soloLectura()" (valorChange)="editarFila(i, col.id, $event)" /> }
+                      @case ('hora') { <app-hora [valor]="fila[col.id] ?? ''" [disabled]="soloLectura()" (valorChange)="editarFila(i, col.id, $event)" /> }
+                      @default {
+                        <input class="entrada" [type]="tipoInput(col.tipo)" [value]="fila[col.id] ?? ''" [disabled]="soloLectura()"
+                               (input)="editarFila(i, col.id, $any($event.target).value)" />
+                      }
+                    }
                   </label>
                 }
               </div>
@@ -99,9 +107,21 @@ type Fila = Record<string, string>;
                     <td class="px-2 py-1.5 tabular-nums text-gris" [class.whitespace-nowrap]="fijas()">{{ fijas() ? c.filas![i] : i + 1 }}</td>
                     @for (col of c.columnas; track col.id) {
                       <td class="px-1 py-1.5">
-                        <input class="entrada py-2! text-sm!" [type]="tipoInput(col.tipo)" [value]="fila[col.id] ?? ''"
-                               [attr.aria-label]="col.label + ' ' + (i + 1)" [disabled]="soloLectura()"
-                               (input)="editarFila(i, col.id, $any($event.target).value)" />
+                        @switch (col.tipo) {
+                          @case ('fecha') {
+                            <app-fecha compacto [valor]="fila[col.id] ?? ''" [etiqueta]="col.label + ' ' + (i + 1)" [disabled]="soloLectura()"
+                                       (valorChange)="editarFila(i, col.id, $event)" />
+                          }
+                          @case ('hora') {
+                            <app-hora compacto [valor]="fila[col.id] ?? ''" [etiqueta]="col.label + ' ' + (i + 1)" [disabled]="soloLectura()"
+                                      (valorChange)="editarFila(i, col.id, $event)" />
+                          }
+                          @default {
+                            <input class="entrada py-2! text-sm!" [type]="tipoInput(col.tipo)" [value]="fila[col.id] ?? ''"
+                                   [attr.aria-label]="col.label + ' ' + (i + 1)" [disabled]="soloLectura()"
+                                   (input)="editarFila(i, col.id, $any($event.target).value)" />
+                          }
+                        }
                       </td>
                     }
                     <td class="px-1 text-center">
@@ -131,6 +151,18 @@ type Fila = Record<string, string>;
             }
           }
         </div>
+      }
+
+      @case ('fecha') {
+        <label class="etiqueta">{{ c.label }}@if (c.requerido) {<span class="sr-only"> (obligatorio)</span>}
+          <app-fecha [valor]="texto()" [disabled]="soloLectura()" (valorChange)="cambio.emit($event)" />
+        </label>
+      }
+
+      @case ('hora') {
+        <label class="etiqueta">{{ c.label }}@if (c.requerido) {<span class="sr-only"> (obligatorio)</span>}
+          <app-hora [valor]="texto()" [disabled]="soloLectura()" (valorChange)="cambio.emit($event)" />
+        </label>
       }
 
       @default {
@@ -185,7 +217,7 @@ export class Campo {
   }
 
   protected tipoInput(tipo: string): string {
-    return ({ fecha: 'date', hora: 'time', numero: 'text', tel: 'tel', correo: 'email' } as Record<string, string>)[tipo] ?? 'text';
+    return ({ numero: 'text', tel: 'tel', correo: 'email' } as Record<string, string>)[tipo] ?? 'text';
   }
 
   protected alternar(id: string): void {

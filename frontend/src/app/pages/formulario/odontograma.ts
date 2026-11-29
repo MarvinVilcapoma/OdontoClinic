@@ -4,6 +4,7 @@ import {
   CARAS, Cara, DatosOdontograma, POLIGONOS, Pieza, Piezas, Posicion, arcadas, inicialCara, nombreCara,
   nombreDiente, normalizar, posicion,
 } from '../../core/odonto';
+import { Fecha } from '../../shared/fecha';
 import { Icono } from '../../shared/icono';
 
 const SELECCIONAR = '__seleccionar';
@@ -26,7 +27,7 @@ interface VistaDiente {
 @Component({
   selector: 'app-odontograma',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icono],
+  imports: [Icono, Fecha],
   host: { class: 'flex flex-wrap items-start gap-4 sm:gap-6' },
   template: `
     <div class="flex w-full min-w-0 flex-col gap-4 lg:w-auto lg:flex-[999_1_640px]">
@@ -125,8 +126,7 @@ interface VistaDiente {
 
       @if (seccion().conFecha) {
         <label class="etiqueta max-w-[220px]">Fecha
-          <input type="date" class="entrada" [value]="datos().fecha ?? ''" [disabled]="soloLectura()"
-                 (input)="emitir({ fecha: $any($event.target).value })" />
+          <app-fecha [valor]="datos().fecha ?? ''" [disabled]="soloLectura()" (valorChange)="emitir({ fecha: $event })" />
         </label>
       }
       @if (seccion().opcional && !seccion().multiple) {

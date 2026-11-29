@@ -5,29 +5,30 @@
   --font-sans: "Inter", system-ui, sans-serif;
   --font-display: "Space Grotesk", "Inter", sans-serif;
 
-  --color-marca: #0E6B66;
-  --color-marca-oscuro: #094B47;
-  --color-marca-suave: #E3F2F0;
-  --color-marca-texto: #0B5A55;
+  /* Tema por defecto: turquesa con lateral grafito (misma línea visual que Hiitop Admin). */
+  --color-marca: #0F766E;
+  --color-marca-oscuro: #115E59;
+  --color-marca-suave: #F0FDFA;
+  --color-marca-texto: #0F766E;
 
-  --color-tinta: #12232B;
-  --color-tinta-2: #2D434C;
-  --color-tinta-3: #3B5560;
-  --color-gris: #4F6670;
-  --color-gris-2: #5B717A;
+  --color-tinta: #1F2937;
+  --color-tinta-2: #374151;
+  --color-tinta-3: #374151;
+  --color-gris: #6B7280;
+  --color-gris-2: #6B7280;
 
-  --color-fondo: #F4F7F7;
-  --color-borde: #DCE5E5;
-  --color-borde-2: #C9D6D6;
-  --color-linea: #EDF2F2;
-  --color-barra: #E6EDED;
+  --color-fondo: #F5F7F9;
+  --color-borde: #E5E7EB;
+  --color-borde-2: #D1D5DB;
+  --color-linea: #F3F4F6;
+  --color-barra: #E5E7EB;
 
-  --color-lateral: #0F2A30;
-  --color-lateral-activo: #1B4148;
-  --color-lateral-texto: #B9CFCD;
-  --color-lateral-claro: #DDE9E8;
-  --color-lateral-borde: #23484F;
-  --color-acento: #5FD3C6;
+  --color-lateral: #111827;
+  --color-lateral-activo: #1F2937;
+  --color-lateral-texto: #9CA3AF;
+  --color-lateral-claro: #F9FAFB;
+  --color-lateral-borde: #1F2937;
+  --color-acento: #2DD4BF;
 
   --color-aviso: #8A4B00;
   --color-aviso-suave: #FFF1DC;
@@ -149,29 +150,47 @@
     @apply flex flex-col gap-1.5 text-[13px] font-medium text-tinta-3;
   }
   .entrada {
-    @apply w-full rounded-lg border border-borde-2 bg-white px-3 py-2.5 text-[15px] font-normal text-tinta
-           placeholder:text-gris-2 disabled:bg-fondo disabled:text-gris-2;
+    @apply min-h-11 w-full rounded-[10px] border border-borde-2 bg-white px-3.5 py-2.5 text-[15px] font-normal text-tinta
+           shadow-[0_1px_2px_rgba(15,23,42,.04)] transition-[border-color,box-shadow] duration-150
+           placeholder:text-gris-2/80 hover:border-gris/60
+           focus:border-marca focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-marca)_18%,transparent)] focus:outline-none
+           disabled:bg-fondo disabled:text-gris-2 disabled:hover:border-borde-2
+           aria-invalid:border-error aria-invalid:focus:shadow-[0_0_0_3px_rgba(180,35,27,.15)];
+  }
+  select.entrada {
+    @apply cursor-pointer appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round'%3e%3cpath d='m6 9 6 6 6-6'/%3e%3c/svg%3e");
+  }
+  textarea.entrada {
+    @apply leading-relaxed;
   }
   .entrada-lectura {
-    @apply w-full rounded-lg border border-borde bg-fondo px-3 py-2.5 text-[15px] font-normal text-gris-2;
+    @apply min-h-11 w-full rounded-[10px] border border-dashed border-borde-2 bg-fondo px-3.5 py-2.5 text-[15px] font-normal text-gris-2;
   }
   .chip {
-    @apply inline-flex min-h-11 cursor-pointer items-center rounded-[10px] border-[1.5px] border-borde-2 bg-white px-4
-           text-sm text-tinta-2 disabled:cursor-default disabled:opacity-70;
+    @apply inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[10px] border border-borde-2 bg-white px-4
+           text-sm text-tinta-2 transition-colors duration-150 hover:border-marca/50 hover:bg-marca-suave/60
+           disabled:cursor-default disabled:opacity-70 disabled:hover:border-borde-2 disabled:hover:bg-white;
   }
   .chip[aria-pressed="true"] {
-    @apply border-marca bg-marca-suave font-semibold text-marca-texto;
+    @apply border-marca bg-marca-suave font-semibold text-marca-texto shadow-[inset_0_0_0_1px_var(--color-marca)];
   }
   .btn-primario {
     @apply inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-marca px-[22px]
-           font-semibold text-white no-underline hover:bg-marca-oscuro hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
+           font-semibold text-white no-underline shadow-[0_1px_2px_rgba(15,23,42,.08)] transition-colors duration-150
+           hover:bg-marca-oscuro hover:text-white active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-secundario {
     @apply inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-borde-2 bg-white px-5
-           font-medium text-tinta-2 no-underline hover:bg-fondo hover:text-tinta disabled:cursor-not-allowed disabled:opacity-50;
+           font-medium text-tinta-2 no-underline shadow-[0_1px_2px_rgba(15,23,42,.04)] transition-colors duration-150
+           hover:border-gris/50 hover:bg-fondo hover:text-tinta active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
   }
   .tarjeta {
-    @apply rounded-[14px] border border-borde bg-white;
+    @apply rounded-2xl border border-borde bg-white shadow-[0_1px_2px_rgba(15,23,42,.04)];
+  }
+  /* Rueda de carga */
+  .giro {
+    @apply inline-block size-5 animate-spin rounded-full border-2 border-current border-r-transparent;
   }
   .barra {
     @apply h-1.5 overflow-hidden rounded-[3px] bg-barra;
@@ -188,4 +207,66 @@
   .pildora-completa {
     @apply bg-marca-suave text-marca-texto;
   }
+}
+
+/* ───────── Pantalla de arranque (index.html, antes de que cargue Angular) ───────── */
+.arranque {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: radial-gradient(60% 50% at 30% 20%, color-mix(in srgb, var(--color-acento) 14%, transparent), transparent 70%),
+    var(--color-lateral);
+  color: var(--color-lateral-claro);
+  font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+  z-index: 100;
+}
+.arranque-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-acento) 16%, transparent);
+  color: var(--color-acento);
+  animation: latido 1.6s ease-in-out infinite;
+}
+.arranque-nombre {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.arranque-barra {
+  width: 160px;
+  height: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-lateral-claro) 15%, transparent);
+}
+.arranque-barra::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-acento);
+  animation: avance 1.1s ease-in-out infinite;
+}
+@keyframes aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes latido {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+@keyframes avance {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arranque-logo, .arranque-barra::after { animation: none; }
 }

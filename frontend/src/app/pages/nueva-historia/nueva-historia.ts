@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, mensajeError } from '../../core/api';
 import { PacienteResumen } from '../../core/modelos';
+import { Fecha } from '../../shared/fecha';
+import { Hora } from '../../shared/hora';
 import { Icono } from '../../shared/icono';
 
 function hoy(): string {
@@ -19,7 +21,7 @@ function ahora(): string {
 @Component({
   selector: 'app-nueva-historia',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icono],
+  imports: [FormsModule, RouterLink, Icono, Fecha, Hora],
   template: `
     <div class="flex min-h-dvh flex-col">
       <header class="flex flex-wrap items-center gap-4 border-b border-borde bg-white px-4 py-4 sm:px-8">
@@ -121,10 +123,10 @@ function ahora(): string {
               <input type="text" value="Se asigna automáticamente" readonly class="entrada-lectura" />
             </label>
             <label class="etiqueta">Fecha de registro
-              <input type="date" class="entrada" [(ngModel)]="fecha" name="fecha" />
+              <app-fecha [(valor)]="fecha" />
             </label>
             <label class="etiqueta">Hora
-              <input type="time" class="entrada" [(ngModel)]="hora" name="hora" />
+              <app-hora [(valor)]="hora" />
             </label>
             <label class="etiqueta">Operador
               <input type="text" class="entrada" placeholder="Nombre del operador" [(ngModel)]="operador" name="operador" />
