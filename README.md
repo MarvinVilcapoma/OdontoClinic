@@ -74,6 +74,7 @@ Además:
 - **Archivos**: al finalizar, el PDF se guarda en Storage (`pdfs/<historia>/HC-000123-v1.pdf`) y la revisión muestra la lista de versiones.
 - **Anotar PDF** (desde la revisión): rectángulos, elipses, líneas, flechas, lápiz, resaltador, textos y cuadros de texto sobre cualquier página. Se mueven, agrandan y giran; tienen color, grosor, relleno, deshacer y zoom. Se guardan solas como capa aparte (`anotaciones_pdf`, en puntos PDF), y **Exportar PDF anotado** las deja dentro del archivo. En celular, la herramienta «Desplazar» mueve la hoja sin dibujar.
 - **Pacientes** (se crean solos con la filiación) y **Formatos**.
+- **Temas de color** (en Mi cuenta): Turquesa, Rosa claro, Rosa oscuro, Azul, Lavanda y Grafito. Se guardan en cada navegador; el PDF no cambia.
 
 ### Celular, tablet y laptop
 
@@ -92,6 +93,7 @@ Además:
    3. `supabase/migrations/20261128020000_paciente_dni.sql`: DNI único por paciente. Si se escribe un DNI que ya existe, la historia se vincula a esa ficha en vez de duplicar al paciente.
    4. `supabase/migrations/20261128030000_anotaciones_pdf.sql`: anotaciones dibujadas sobre el PDF.
    5. `supabase/migrations/20261128040000_centro.sql`: nombre del centro y logo del PDF.
+   6. `supabase/migrations/20261128050000_rol_seguro.sql`: el rol se toma de `app_metadata`, que solo escribe el servidor (corrige que alguien pudiera darse rol de administrador al registrarse).
 3. Toma estos datos de **Project Settings**:
    - **API Keys**: la clave pública (*publishable* o *anon*) para el frontend, y la **clave secreta** (*secret* o *service_role*) solo para la API.
    - **Database › Connect**: la cadena de conexión (*Session pooler*, puerto 5432).
@@ -165,7 +167,9 @@ Al final, agrega la URL de Vercel en Supabase: *Authentication › URL Configura
 | docente | Ver todas las historias, firmar como docente (incluso si están finalizadas) y reabrirlas |
 | admin | Todo lo anterior y gestionar usuarios en **Usuarios** |
 
-**Primer administrador**: regístrate desde la pantalla de ingreso y luego ejecuta en el SQL Editor:
+**Superadministradora:** el usuario `mariela.llaque` ya está creado con rol admin (su contraseña no se guarda en el repositorio).
+
+**Otro administrador**: regístrate desde la pantalla de ingreso y luego ejecuta en el SQL Editor:
 
 ```sql
 update public.operadores set rol = 'admin' where usuario = 'tu.usuario';

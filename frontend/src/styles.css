@@ -25,6 +25,7 @@
   --color-lateral: #0F2A30;
   --color-lateral-activo: #1B4148;
   --color-lateral-texto: #B9CFCD;
+  --color-lateral-claro: #DDE9E8;
   --color-lateral-borde: #23484F;
   --color-acento: #5FD3C6;
 
@@ -32,6 +33,103 @@
   --color-aviso-suave: #FFF1DC;
   --color-error: #B4231B;
   --color-tinta-pdf: #1A3FA0;
+}
+
+/* ───────── Temas de color (Mi cuenta › Tema). Cambian solo las variables de la paleta. ───────── */
+:root[data-tema="rosa-claro"] {
+  --color-marca: #C2185B;
+  --color-marca-oscuro: #9C1349;
+  --color-marca-suave: #FCE4EC;
+  --color-marca-texto: #A3154D;
+  --color-tinta: #2B1620;
+  --color-tinta-2: #4A2A38;
+  --color-tinta-3: #5E3A49;
+  --color-gris: #6B4D5A;
+  --color-gris-2: #765966;
+  --color-fondo: #FFF6F9;
+  --color-borde: #F3DCE5;
+  --color-borde-2: #E7C4D2;
+  --color-linea: #FBEEF3;
+  --color-barra: #F8E3EB;
+  --color-lateral: #FFFFFF;
+  --color-lateral-activo: #FCE4EC;
+  --color-lateral-texto: #7A3A55;
+  --color-lateral-claro: #4A1F33;
+  --color-lateral-borde: #F3D3DF;
+  --color-acento: #D81B60;
+}
+:root[data-tema="rosa-oscuro"] {
+  --color-marca: #AD1457;
+  --color-marca-oscuro: #880E45;
+  --color-marca-suave: #F8E1EA;
+  --color-marca-texto: #8E1048;
+  --color-tinta: #2A1520;
+  --color-tinta-2: #472634;
+  --color-tinta-3: #5A3545;
+  --color-gris: #6A4A58;
+  --color-gris-2: #745563;
+  --color-fondo: #FBF2F5;
+  --color-borde: #EFD6E0;
+  --color-borde-2: #E2BDCC;
+  --color-linea: #F7E9EF;
+  --color-barra: #F2DCE5;
+  --color-lateral: #4A0E2B;
+  --color-lateral-activo: #6D1840;
+  --color-lateral-texto: #F1C4D6;
+  --color-lateral-claro: #FCE7EF;
+  --color-lateral-borde: #6B1F42;
+  --color-acento: #FF80AB;
+}
+:root[data-tema="azul"] {
+  --color-marca: #1D4ED8;
+  --color-marca-oscuro: #1E3A8A;
+  --color-marca-suave: #E3ECFD;
+  --color-marca-texto: #1E40AF;
+  --color-fondo: #F4F7FC;
+  --color-borde: #DCE4F2;
+  --color-borde-2: #C7D3EA;
+  --color-linea: #EDF2FA;
+  --color-barra: #E5ECF7;
+  --color-lateral: #0F1E3D;
+  --color-lateral-activo: #1C3363;
+  --color-lateral-texto: #B7C7E6;
+  --color-lateral-claro: #E1E9F8;
+  --color-lateral-borde: #223B6B;
+  --color-acento: #7FA8FF;
+}
+:root[data-tema="lavanda"] {
+  --color-marca: #6D28D9;
+  --color-marca-oscuro: #4C1D95;
+  --color-marca-suave: #EFE7FD;
+  --color-marca-texto: #5B21B6;
+  --color-fondo: #F8F5FD;
+  --color-borde: #E5DCF5;
+  --color-borde-2: #D4C6EE;
+  --color-linea: #F2ECFB;
+  --color-barra: #ECE3F9;
+  --color-lateral: #24124A;
+  --color-lateral-activo: #3A1F6E;
+  --color-lateral-texto: #CDBCEE;
+  --color-lateral-claro: #EEE7FB;
+  --color-lateral-borde: #3D2470;
+  --color-acento: #B794F6;
+}
+:root[data-tema="grafito"] {
+  --color-marca: #334155;
+  --color-marca-oscuro: #1E293B;
+  --color-marca-suave: #E8ECF1;
+  --color-marca-texto: #334155;
+  --color-fondo: #F5F6F8;
+  --color-borde: #DFE3E8;
+  --color-borde-2: #CBD2DA;
+  --color-linea: #EEF0F3;
+  --color-barra: #E7EAEE;
+  --color-lateral: #111827;
+  --color-lateral-activo: #273244;
+  --color-lateral-texto: #C3CAD5;
+  --color-lateral-claro: #E5E9EF;
+  --color-lateral-borde: #2B3647;
+  --color-acento: #94A3B8;
 }
 
 @layer base {

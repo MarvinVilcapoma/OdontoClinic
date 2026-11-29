@@ -65,7 +65,9 @@ public class SupabaseCliente(HttpClient http, IOptions<SupabaseOpciones> opcione
             email = correo,
             password = clave,
             email_confirm = true,
-            user_metadata = new { nombre, usuario, rol },
+            user_metadata = new { nombre, usuario },
+            // El rol va en app_metadata: solo el servidor (clave secreta) puede escribirlo.
+            app_metadata = new { rol },
         }));
         using var resp = await http.SendAsync(req, ct);
         var json = await Leer(resp, ct);

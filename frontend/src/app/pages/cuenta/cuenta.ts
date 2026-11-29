@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, resource, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, mensajeError } from '../../core/api';
+import { TEMAS, Temas } from '../../core/tema';
 
 /** Mi cuenta: nombre y contraseña del usuario que ingresó. */
 @Component({
@@ -41,11 +42,35 @@ import { Api, mensajeError } from '../../core/api';
         }
         <button type="submit" class="btn-primario self-start" [disabled]="trabajando()">Cambiar contraseña</button>
       </form>
+
+      <section class="tarjeta flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="titulo-tema">
+        <div>
+          <h2 id="titulo-tema" class="font-display text-lg font-semibold">Tema de colores</h2>
+          <p class="mt-1 text-sm text-gris">Cambia los colores de la aplicación en este navegador. El PDF no cambia.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Tema de colores">
+          @for (t of temas; track t.id) {
+            <button type="button" role="radio" class="chip h-auto! flex-col items-stretch! gap-2 p-2.5! text-left"
+                    [attr.aria-checked]="tema.actual() === t.id" [attr.aria-pressed]="tema.actual() === t.id" (click)="tema.elegir(t.id)">
+              <span class="flex h-10 overflow-hidden rounded-md border border-borde" aria-hidden="true">
+                <span class="w-1/4" [style.background]="t.muestra[0]"></span>
+                <span class="flex flex-1 items-center gap-1.5 px-2" [style.background]="t.muestra[2]">
+                  <span class="h-3 w-8 rounded-sm" [style.background]="t.muestra[1]"></span>
+                  <span class="h-1.5 flex-1 rounded-sm bg-black/10"></span>
+                </span>
+              </span>
+              <span class="text-[13px] font-medium">{{ t.nombre }}</span>
+            </button>
+          }
+        </div>
+      </section>
     </div>
   `,
 })
 export class Cuenta {
   private readonly api = inject(Api);
+  protected readonly tema = inject(Temas);
+  protected readonly temas = TEMAS;
   protected readonly yo = resource({
     loader: async () => {
       const y = await this.api.me();

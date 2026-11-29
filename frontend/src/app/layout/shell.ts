@@ -11,10 +11,10 @@ import { Icono, NombreIcono } from '../shared/icono';
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Icono],
   template: `
     <div class="flex min-h-dvh flex-col md:flex-row">
-      <aside class="flex flex-col gap-3 bg-lateral px-3 pt-3 pb-2 text-[#DDE9E8] md:sticky md:top-0 md:h-dvh md:w-[248px] md:shrink-0 md:gap-7 md:px-4 md:py-6">
+      <aside class="flex flex-col gap-3 border-lateral-borde bg-lateral px-3 md:border-r pt-3 pb-2 text-lateral-claro md:sticky md:top-0 md:h-dvh md:w-[248px] md:shrink-0 md:gap-7 md:px-4 md:py-6">
         <div class="flex items-center gap-2.5 px-2">
           <app-icono nombre="diente" [tamano]="28" [grosor]="1.8" class="text-acento" />
-          <span class="font-display text-[19px] font-bold text-white">OdontoClinic</span>
+          <span class="font-display text-[19px] font-bold text-lateral-claro">OdontoClinic</span>
           <!-- En celular, el acceso a la cuenta va arriba a la derecha -->
           <a routerLink="/cuenta" class="ml-auto flex size-10 items-center justify-center rounded-full bg-acento text-[13px] font-semibold text-lateral no-underline md:hidden"
              [attr.aria-label]="'Mi cuenta: ' + nombre()">{{ iniciales() }}</a>
@@ -22,9 +22,9 @@ import { Icono, NombreIcono } from '../shared/icono';
 
         <nav aria-label="Menú principal" class="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:overflow-visible md:px-0">
           @for (item of menu(); track item.ruta) {
-            <a [routerLink]="item.ruta" routerLinkActive="!bg-lateral-activo !text-white font-medium"
+            <a [routerLink]="item.ruta" routerLinkActive="!bg-lateral-activo !text-lateral-claro font-medium"
                [routerLinkActiveOptions]="{ exact: item.ruta === '/' }"
-               class="flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm text-lateral-texto no-underline hover:bg-lateral-activo hover:text-white">
+               class="flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm text-lateral-texto no-underline hover:bg-lateral-activo hover:text-lateral-claro">
               <app-icono [nombre]="item.icono" />
               {{ item.texto }}
             </a>
@@ -37,12 +37,12 @@ import { Icono, NombreIcono } from '../shared/icono';
               {{ iniciales() }}
             </div>
             <div class="flex min-w-0 flex-col">
-              <span class="truncate text-[13px] font-medium text-white">{{ nombre() }}</span>
-              <span class="text-xs capitalize text-[#9DB8B5]">{{ rol() }}</span>
+              <span class="truncate text-[13px] font-medium text-lateral-claro">{{ nombre() }}</span>
+              <span class="text-xs capitalize text-lateral-texto">{{ rol() }}</span>
             </div>
           </a>
           <button type="button" (click)="salir()" aria-label="Cerrar sesión" title="Cerrar sesión"
-                  class="flex size-10 cursor-pointer items-center justify-center rounded-lg text-lateral-texto hover:bg-lateral-activo hover:text-white">
+                  class="flex size-10 cursor-pointer items-center justify-center rounded-lg text-lateral-texto hover:bg-lateral-activo hover:text-lateral-claro">
             <app-icono nombre="salir" />
           </button>
         </div>
