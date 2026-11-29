@@ -273,21 +273,26 @@
 }
 
 /* ───────── Animaciones de la interfaz ───────── */
-/* Cada página entra suave al navegar. */
-router-outlet + * {
+/*
+ * IMPORTANTE: modo "backwards" (no "both"/"forwards"). Una animación que se queda aplicada
+ * con translate/transform convierte al elemento en contenedor de los "position: fixed"
+ * de adentro: la barra lateral y el calendario dejarían de quedarse fijos al hacer scroll.
+ */
+/* Cada página dentro del panel entra suave al navegar (el panel en sí no se anima). */
+main router-outlet + * {
   display: block;
-  animation: entrar .32s cubic-bezier(.2, .7, .2, 1) both;
+  animation: entrar .32s cubic-bezier(.2, .7, .2, 1) backwards;
 }
 /* Tarjetas y filas aparecen en cascada. */
 .tarjeta {
-  animation: entrar .4s cubic-bezier(.2, .7, .2, 1) both;
+  animation: entrar .4s cubic-bezier(.2, .7, .2, 1) backwards;
 }
 .tarjeta:nth-child(2) { animation-delay: .04s; }
 .tarjeta:nth-child(3) { animation-delay: .08s; }
 .tarjeta:nth-child(4) { animation-delay: .12s; }
 .tarjeta:nth-child(n + 5) { animation-delay: .16s; }
 tbody tr {
-  animation: aparecer .35s ease-out both;
+  animation: aparecer .35s ease-out backwards;
 }
 tbody tr:nth-child(2) { animation-delay: .03s; }
 tbody tr:nth-child(3) { animation-delay: .06s; }
@@ -309,7 +314,7 @@ a.tarjeta:hover, button.tarjeta:hover {
   animation: emerger .18s ease-out;
 }
 .emerge {
-  animation: emerger .16s ease-out both;
+  animation: emerger .16s ease-out backwards;
   transform-origin: top left;
 }
 .arranque.saliendo {

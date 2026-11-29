@@ -35,7 +35,7 @@ type EstadoGuardado = 'guardado' | 'pendiente' | 'guardando' | 'error';
     } @else if (formato() && seccionActual(); as s) {
       @let f = formato()!;
       <div class="flex min-h-dvh flex-col">
-        <header class="z-20 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-borde bg-white/90 px-4 py-2 backdrop-blur sm:sticky sm:top-0 sm:py-2.5 sm:px-6">
+        <header class="z-20 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-borde bg-white/90 px-4 py-2 backdrop-blur sticky top-0 sm:py-2.5 sm:px-6">
           <app-boton-menu />
           @if (esOdontograma() && anterior()) {
             <a [routerLink]="['/historias', id(), 'seccion', anterior()!.id]" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium no-underline">
@@ -89,7 +89,7 @@ type EstadoGuardado = 'guardado' | 'pendiente' | 'guardando' | 'error';
           </div>
         }
 
-        <div class="flex flex-1 flex-wrap items-start gap-4 px-4 py-4 sm:gap-6 sm:px-7 sm:py-6">
+        <div class="flex flex-1 flex-wrap items-start gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:flex-nowrap">
           <!-- Celular y tablet: selector de sección plegable -->
           <details class="tarjeta group w-full lg:hidden" #selector>
             <summary class="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm">
@@ -101,12 +101,10 @@ type EstadoGuardado = 'guardado' | 'pendiente' | 'guardando' | 'error';
             <ng-container *ngTemplateOutlet="listaSecciones; context: { cerrar: selector }" />
           </details>
 
-          <!-- Laptop: lista lateral -->
-          @if (!esOdontograma()) {
-            <nav aria-label="Secciones del formato" class="tarjeta sticky top-20 hidden max-h-[calc(100dvh-6rem)] max-w-[250px] flex-[1_1_210px] overflow-y-auto lg:flex lg:flex-col">
-              <ng-container *ngTemplateOutlet="listaSecciones; context: { cerrar: null }" />
-            </nav>
-          }
+          <!-- Laptop: lista lateral (también en odontograma y firmas). Fija al hacer scroll. -->
+          <nav aria-label="Secciones del formato" class="tarjeta sticky top-20 hidden max-h-[calc(100dvh-6rem)] w-[230px] shrink-0 overflow-y-auto overscroll-contain lg:flex lg:flex-col 2xl:w-[250px]">
+            <ng-container *ngTemplateOutlet="listaSecciones; context: { cerrar: null }" />
+          </nav>
 
           <ng-template #listaSecciones let-cerrar="cerrar">
             <div class="flex flex-col gap-0.5 p-2.5">
@@ -126,7 +124,7 @@ type EstadoGuardado = 'guardado' | 'pendiente' | 'guardando' | 'error';
             </div>
           </ng-template>
 
-          <main class="flex min-w-0 flex-col gap-[18px]" [class]="anchoCompleto() ? 'w-full' : 'w-full lg:w-auto lg:flex-[999_1_440px]'">
+          <main class="flex min-w-0 flex-col gap-[18px]" [class]="anchoCompleto() ? 'w-full lg:w-auto lg:flex-[1_1_0%]' : 'w-full lg:w-auto lg:flex-[999_1_440px]'">
             <div>
               @if (s.grupo && s.grupo !== s.titulo) {
                 <span class="text-xs font-semibold uppercase tracking-[.06em] text-marca">{{ s.grupo }}</span>
@@ -257,6 +255,19 @@ export class Formulario {
   });
 
   constructor() {
+    // La sección actual siempre visible en la lista lateral (sin mover la página).
+    effect(() => {
+      this.seccion();
+      if (!this.formato()) return;
+      setTimeout(() => {
+        const nav = document.querySelector<HTMLElement>('nav[aria-label="Secciones del formato"]');
+        const item = nav?.querySelector<HTMLElement>('[aria-current="step"]');
+        if (!nav || !item) return;
+        const arriba = item.offsetTop - nav.clientHeight / 2 + item.clientHeight / 2;
+        nav.scrollTo({ top: Math.max(0, arriba), behavior: 'smooth' });
+      }, 80);
+    });
+
     // Al cargar la historia, copia sus respuestas y firmas al estado editable.
     effect(() => {
       const v = this.carga.value();

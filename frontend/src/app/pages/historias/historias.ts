@@ -23,11 +23,24 @@ import { Icono } from '../../shared/icono';
       </header>
 
       @if (borradores().length) {
-        <section class="flex flex-col gap-3">
-          <h2 class="text-[15px] font-semibold text-tinta-2">Continuar donde lo dejaste</h2>
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5">
+        <section class="flex min-w-0 flex-col gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-[15px] font-semibold text-tinta-2">
+              Continuar donde lo dejaste <span class="ml-1 rounded-full bg-aviso-suave px-2 py-0.5 text-xs font-semibold text-aviso">{{ borradores().length }}</span>
+            </h2>
+            @if (borradores().length > 3) {
+              <div class="hidden gap-1.5 sm:flex">
+                <button type="button" class="grid size-9 cursor-pointer place-items-center rounded-full border border-borde-2 bg-white text-tinta-2 hover:bg-fondo"
+                        aria-label="Ver borradores anteriores" (click)="desplazar(fila, -1)"><app-icono nombre="atras" [tamano]="16" /></button>
+                <button type="button" class="grid size-9 cursor-pointer place-items-center rounded-full border border-borde-2 bg-white text-tinta-2 hover:bg-fondo"
+                        aria-label="Ver más borradores" (click)="desplazar(fila, 1)"><app-icono nombre="atras" [tamano]="16" class="rotate-180" /></button>
+              </div>
+            }
+          </div>
+          <!-- Fila con scroll horizontal: crece sin empujar la página hacia abajo. -->
+          <div #fila class="-mx-1 flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth px-1 pb-2 pt-0.5 [scrollbar-width:thin]">
             @for (b of borradores(); track b.id) {
-              <a [routerLink]="destino(b)" class="tarjeta flex flex-col gap-2.5 rounded-xl p-4 text-tinta no-underline hover:border-marca hover:text-tinta">
+              <a [routerLink]="destino(b)" class="tarjeta flex w-[280px] shrink-0 snap-start flex-col gap-2.5 rounded-xl p-4 text-tinta no-underline hover:text-tinta">
                 <div class="flex items-center justify-between">
                   <span class="rounded-full bg-marca-suave px-2 py-0.5 text-xs font-semibold text-marca">{{ b.formatoCorto }}</span>
                   <span class="text-xs text-gris-2">{{ cuando(b.actualizadoEn) }}</span>
@@ -46,8 +59,17 @@ import { Icono } from '../../shared/icono';
 
       <section class="flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-[15px] font-semibold text-tinta-2">Todas las historias</h2>
-          <label class="flex min-h-[42px] flex-[0_1_320px] items-center gap-2 rounded-[10px] border border-borde bg-white px-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="text-[15px] font-semibold text-tinta-2">Todas las historias</h2>
+            <div class="flex gap-1 rounded-[10px] bg-linea p-1" role="group" aria-label="Filtrar por estado">
+              @for (o of filtros; track o.id) {
+                <button type="button" class="min-h-8 cursor-pointer rounded-lg px-3 text-[13px] font-medium transition-colors"
+                        [class]="estado() === o.id ? 'bg-white text-tinta shadow-sm' : 'text-gris hover:text-tinta'"
+                        [attr.aria-pressed]="estado() === o.id" (click)="filtrar(o.id)">{{ o.texto }}</button>
+              }
+            </div>
+          </div>
+          <label class="flex min-h-[42px] w-full items-center sm:w-auto sm:flex-[0_1_320px] gap-2 rounded-[10px] border border-borde bg-white px-3">
             <app-icono nombre="buscar" [tamano]="16" class="text-gris-2" />
             <input type="search" placeholder="Buscar por paciente o N° HC" aria-label="Buscar historia"
                    class="w-full border-0 bg-transparent text-sm outline-0"
@@ -60,7 +82,7 @@ import { Icono } from '../../shared/icono';
           @if (historias.error()) {
             <li class="text-sm text-error">{{ error() }}</li>
           }
-          @for (h of historias.value() ?? []; track h.id) {
+          @for (h of pagina(); track h.id) {
             <li>
               <a [routerLink]="destino(h)" class="tarjeta flex flex-col gap-1.5 rounded-xl p-4 text-tinta no-underline hover:text-tinta">
                 <div class="flex items-center justify-between gap-2">
@@ -75,7 +97,7 @@ import { Icono } from '../../shared/icono';
             </li>
           } @empty {
             <li class="py-6 text-center text-sm text-gris">
-              {{ historias.isLoading() ? 'Cargando…' : termino() ? 'No hay historias que coincidan.' : 'Aún no hay historias.' }}
+              {{ historias.isLoading() ? 'Cargando…' : termino() || estado() ? 'No hay historias que coincidan.' : 'Aún no hay historias.' }}
             </li>
           }
         </ul>
@@ -99,8 +121,8 @@ import { Icono } from '../../shared/icono';
               } @else if (historias.error()) {
                 <tr><td colspan="6" class="border-t border-linea px-4 py-8 text-center text-error">{{ error() }}</td></tr>
               } @else {
-                @for (h of historias.value() ?? []; track h.id) {
-                  <tr class="border-t border-linea">
+                @for (h of pagina(); track h.id) {
+                  <tr class="border-t border-linea transition-colors hover:bg-fondo/60">
                     <td class="px-4 py-3.5 tabular-nums text-tinta-2">{{ h.numero }}</td>
                     <td class="px-4 py-3.5 font-medium">{{ h.paciente }}</td>
                     <td class="px-4 py-3.5">{{ h.formatoCorto }}</td>
@@ -120,7 +142,7 @@ import { Icono } from '../../shared/icono';
                 } @empty {
                   <tr>
                     <td colspan="6" class="border-t border-linea px-4 py-8 text-center text-gris">
-                      {{ termino() ? 'No hay historias que coincidan con la búsqueda.' : 'Aún no hay historias. Crea la primera con «Nueva historia».' }}
+                      {{ termino() || estado() ? 'No hay historias que coincidan con el filtro.' : 'Aún no hay historias. Crea la primera con «Nueva historia».' }}
                     </td>
                   </tr>
                 }
@@ -128,6 +150,21 @@ import { Icono } from '../../shared/icono';
             </tbody>
           </table>
         </div>
+
+        @if (paginas() > 1) {
+          <nav class="flex flex-wrap items-center justify-between gap-3 text-sm text-gris" aria-label="Páginas">
+            <span>{{ desde() + 1 }}–{{ hasta() }} de {{ filtradas().length }}</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="btn-secundario min-h-9! px-3! text-[13px]" [disabled]="pag() === 0" (click)="pag.set(pag() - 1)">
+                <app-icono nombre="atras" [tamano]="15" /> Anterior
+              </button>
+              <span class="px-2 tabular-nums">{{ pag() + 1 }} / {{ paginas() }}</span>
+              <button type="button" class="btn-secundario min-h-9! px-3! text-[13px]" [disabled]="pag() >= paginas() - 1" (click)="pag.set(pag() + 1)">
+                Siguiente <app-icono nombre="atras" [tamano]="15" class="rotate-180" />
+              </button>
+            </div>
+          </nav>
+        }
       </section>
     </div>
   `,
@@ -146,12 +183,41 @@ export class Historias {
     loader: () => this.api.listarHistorias('', 'borrador'),
   });
 
-  protected readonly borradores = computed(() => (this.todosBorradores.value() ?? []).slice(0, 3));
+  /** Todos los borradores, del más reciente al más antiguo (la fila tiene scroll horizontal). */
+  protected readonly borradores = computed(() =>
+    [...(this.todosBorradores.value() ?? [])].sort((a, b) => (b.actualizadoEn ?? '').localeCompare(a.actualizadoEn ?? '')),
+  );
+
+  protected readonly filtros = [
+    { id: '', texto: 'Todas' },
+    { id: 'borrador', texto: 'Borradores' },
+    { id: 'completa', texto: 'Completas' },
+  ];
+  protected readonly estado = signal('');
+  protected readonly pag = signal(0);
+  private readonly porPagina = 15;
+  protected readonly filtradas = computed(() => (this.historias.value() ?? []).filter((h) => !this.estado() || h.estado === this.estado()));
+  protected readonly paginas = computed(() => Math.max(1, Math.ceil(this.filtradas().length / this.porPagina)));
+  protected readonly desde = computed(() => Math.min(this.pag(), this.paginas() - 1) * this.porPagina);
+  protected readonly hasta = computed(() => Math.min(this.desde() + this.porPagina, this.filtradas().length));
+  protected readonly pagina = computed(() => this.filtradas().slice(this.desde(), this.hasta()));
+
+  protected filtrar(e: string): void {
+    this.estado.set(e);
+    this.pag.set(0);
+  }
+
+  protected desplazar(fila: HTMLElement, dir: number): void {
+    fila.scrollBy({ left: dir * (fila.clientWidth * 0.8), behavior: 'smooth' });
+  }
   protected readonly error = computed(() => mensajeError(this.historias.error()));
 
   protected buscar(valor: string): void {
     clearTimeout(this.espera);
-    this.espera = setTimeout(() => this.termino.set(valor.trim()), 300);
+    this.espera = setTimeout(() => {
+      this.termino.set(valor.trim());
+      this.pag.set(0);
+    }, 300);
   }
 
   protected destino(h: HistoriaResumen): string[] {
