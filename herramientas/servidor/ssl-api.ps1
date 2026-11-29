@@ -26,7 +26,9 @@ param(
   [int] $Puerto = 5300,
   [string] $Dominio,
   [string] $Correo,
-  [string] $Ip = "34.194.124.176"
+  [string] $Ip = "34.194.124.176",
+  # Opcional: carpeta con la API compilada (la del zip de publicación).
+  [string] $Carpeta
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,17 +41,26 @@ if (-not (Get-Website -Name $Sitio -ErrorAction SilentlyContinue)) {
 }
 $idSitio = (Get-Website -Name $Sitio).Id
 
-# Seguridad: no tocar el puerto si lo usa OTRO sitio (se rompería esa otra aplicación).
+# Seguridad: no tocar el puerto si OTRO sitio usa el mismo puerto con el mismo nombre de host
+# (se rompería esa otra aplicación). Con -Dominio se puede compartir el 443 con otros dominios (SNI).
+$miHost = if ($Dominio) { $Dominio } else { "" }
 $otros = Get-Website | Where-Object { $_.Name -ne $Sitio } | ForEach-Object {
   $n = $_.Name
-  $_.bindings.Collection | Where-Object { $_.bindingInformation -like "*:$($Puerto):*" } |
-    ForEach-Object { "$n -> $($_.protocol) $($_.bindingInformation)" }
+  $_.bindings.Collection | Where-Object {
+    $p = $_.bindingInformation.Split(":")
+    $p[1] -eq "$Puerto" -and $p[2] -eq $miHost
+  } | ForEach-Object { "$n -> $($_.protocol) $($_.bindingInformation)" }
 }
 if ($otros) {
   Write-Host "El puerto $Puerto ya lo usa otro sitio. No se cambió nada:" -ForegroundColor Red
   $otros | ForEach-Object { Write-Host "  $_" }
   Write-Host "Quita ese enlace del otro sitio (si es seguro) o usa otro -Puerto." -ForegroundColor Yellow
   exit 1
+}
+
+if ($Carpeta) {
+  if (-not (Test-Path "$Carpeta\OdontoClinic.Api.dll")) { throw "No está OdontoClinic.Api.dll en $Carpeta." }
+  Set-ItemProperty "IIS:\Sites\$Sitio" -Name physicalPath -Value $Carpeta
 }
 
 # 1. Quitar enlaces del puerto (el http que da ERR_SSL_PROTOCOL_ERROR y cualquiera con nombre de host).
@@ -66,17 +77,17 @@ if (-not (Get-NetFirewallRule -DisplayName "OdontoClinic API $Puerto" -ErrorActi
 if ($Dominio) {
   # 3a. Certificado válido de Let's Encrypt con win-acme (lo instala en IIS y programa la renovación).
   if (-not $Correo) { throw "Con -Dominio indica también -Correo (Let's Encrypt avisa ahí antes de que venza)." }
-  $carpeta = "C:\win-acme"
-  if (-not (Test-Path "$carpeta\wacs.exe")) {
+  $wacs = "C:\win-acme"
+  if (-not (Test-Path "$wacs\wacs.exe")) {
     Write-Host "Descargando win-acme..."
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $rel = Invoke-RestMethod "https://api.github.com/repos/win-acme/win-acme/releases/latest" -Headers @{ "User-Agent" = "odontoclinic" }
     $zip = $rel.assets | Where-Object { $_.name -like "*x64.trimmed.zip" } | Select-Object -First 1
-    New-Item -ItemType Directory -Force $carpeta | Out-Null
+    New-Item -ItemType Directory -Force $wacs | Out-Null
     Invoke-WebRequest $zip.browser_download_url -OutFile "$env:TEMP\win-acme.zip"
-    Expand-Archive "$env:TEMP\win-acme.zip" -DestinationPath $carpeta -Force
+    Expand-Archive "$env:TEMP\win-acme.zip" -DestinationPath $wacs -Force
   }
-  & "$carpeta\wacs.exe" --source manual --host $Dominio `
+  & "$wacs\wacs.exe" --source manual --host $Dominio `
     --validation selfhosting `
     --store certificatestore `
     --installation iis --installationsiteid $idSitio --sslport $Puerto `
