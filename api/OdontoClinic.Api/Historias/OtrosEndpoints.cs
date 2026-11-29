@@ -37,8 +37,8 @@ public static class OtrosEndpoints
             if (!string.IsNullOrWhiteSpace(buscar))
             {
                 var t = $"%{buscar.Trim()}%";
-                q = q.Where(p => EF.Functions.ILike((p.Apellidos ?? "") + " " + (p.Nombres ?? ""), t)
-                              || EF.Functions.ILike(p.Celular ?? "", t)
+                q = q.Where(p => EF.Functions.Like((p.Apellidos ?? "") + " " + (p.Nombres ?? ""), t)
+                              || EF.Functions.Like(p.Celular ?? "", t)
                               || p.Dni == dni);
             }
 

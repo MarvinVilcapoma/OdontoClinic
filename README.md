@@ -5,19 +5,19 @@ punto por punto y descargar el PDF listo. Basado en el diseño «OdontoClinic �
 
 | Capa | Tecnología | Carpeta |
 |---|---|---|
-| Base de datos y autenticación | Supabase (Postgres + Auth) | `supabase/` |
-| API | .NET 10 (Minimal APIs, EF Core + Npgsql, QuestPDF) | `api/` |
+| Base de datos | MySQL 8.4 | `mysql/` |
+| API (datos, usuarios, sesiones y archivos) | .NET 10 (Minimal APIs, EF Core + MySql.EntityFrameworkCore, QuestPDF) | `api/` |
 | Frontend | Angular 22 + Tailwind CSS 4 | `frontend/` |
 
 ```
-Angular ──(login)──► Supabase Auth
-   │  access token (JWT)
-   ▼
-API .NET 10 ──(valida JWT con las claves del proyecto)──► Postgres de Supabase
+Angular ──(usuario y contraseña)──► API .NET 10 ──► MySQL 8.4 (solo accesible desde el servidor)
+   ◄── token de acceso (JWT, 1 h) + refresh token (se renueva solo)
 ```
 
-El frontend usa Supabase **solo para mantener la sesión**; el ingreso con nombre de usuario lo resuelve la API. Los datos clínicos pasan siempre por la API,
-y RLS está activado para que la clave pública no pueda leer pacientes ni historias.
+Todo pasa por la API: el frontend nunca habla con la base de datos.
+- Contraseñas con bcrypt (`operadores.clave_hash`); de los refresh tokens solo se guarda su hash SHA-256.
+- Firmas, logo y PDF archivados en la tabla `archivos`: un solo respaldo de la base lo guarda todo.
+- `supabase/migrations/` queda como historial de la versión anterior; para pasar los datos usa `herramientas/migrar-a-mysql`.
 
 ## Pantallas
 
@@ -69,7 +69,7 @@ El logo se guarda en Storage (`centro/logo-….png`). Su ubicación en cada hoja
 
 Además:
 
-- **8. Firmas**: el paciente (o el apoderado), el operador y el docente firman en la pantalla con el dedo, un lápiz o el mouse. Las firmas se guardan como PNG en Supabase Storage y aparecen en la última página del PDF. El docente puede firmar incluso después de finalizar; en ese caso se archiva una nueva versión del PDF.
+- **8. Firmas**: el paciente (o el apoderado), el operador y el docente firman en la pantalla con el dedo, un lápiz o el mouse. Las firmas se guardan como PNG en la base de datos y aparecen en la última página del PDF. El docente puede firmar incluso después de finalizar; en ese caso se archiva una nueva versión del PDF.
 - **Ingreso con usuario**: nombre de usuario (o correo) y contraseña, registro de operadores, **Mi cuenta** (nombre y contraseña) y **Usuarios** para administradores (crear, cambiar rol, desactivar y restablecer contraseña).
 - **Archivos**: al finalizar, el PDF se guarda en Storage (`pdfs/<historia>/HC-000123-v1.pdf`) y la revisión muestra la lista de versiones.
 - **Anotar PDF** (desde la revisión): rectángulos, elipses, líneas, flechas, lápiz, resaltador, textos y cuadros de texto sobre cualquier página. Se mueven, agrandan y giran; tienen color, grosor, relleno, deshacer y zoom. Se guardan solas como capa aparte (`anotaciones_pdf`, en puntos PDF), y **Exportar PDF anotado** las deja dentro del archivo. En celular, la herramienta «Desplazar» mueve la hoja sin dibujar.
@@ -84,38 +84,45 @@ Además:
 
 ## Puesta en marcha
 
-### 1. Supabase
+### 1. MySQL
 
-1. Crea un proyecto en <https://supabase.com>.
-2. En **SQL Editor**, ejecuta en este orden (o `supabase db push` si usas la CLI):
-   1. `supabase/migrations/20261128000000_esquema_inicial.sql`
-   2. `supabase/migrations/20261128010000_usuarios_firmas_archivos.sql`: usuarios, firmas, PDF archivados y el bucket privado `odontoclinic`.
-   3. `supabase/migrations/20261128020000_paciente_dni.sql`: DNI único por paciente. Si se escribe un DNI que ya existe, la historia se vincula a esa ficha en vez de duplicar al paciente.
-   4. `supabase/migrations/20261128030000_anotaciones_pdf.sql`: anotaciones dibujadas sobre el PDF.
-   5. `supabase/migrations/20261128040000_centro.sql`: nombre del centro y logo del PDF.
-   6. `supabase/migrations/20261128050000_rol_seguro.sql`: el rol se toma de `app_metadata`, que solo escribe el servidor (corrige que alguien pudiera darse rol de administrador al registrarse).
-3. Toma estos datos de **Project Settings**:
-   - **API Keys**: la clave pública (*publishable* o *anon*) para el frontend, y la **clave secreta** (*secret* o *service_role*) solo para la API.
-   - **Database › Connect**: la cadena de conexión (*Session pooler*, puerto 5432).
-4. Opcional: en **Authentication › Sign In / Providers** desactiva *Confirm email* para pruebas locales.
+Instala MySQL 8.4 y crea la base con `mysql/esquema.sql` (se puede ejecutar varias veces):
+
+```bash
+mysql -u root -p < mysql/esquema.sql
+```
+
+En el servidor Windows, `herramientas/servidor/instalar-mysql.ps1` lo hace todo: instala MySQL como servicio,
+con poca memoria y solo en 127.0.0.1, crea la base y un usuario propio, y programa un respaldo diario.
 
 ### 2. API (.NET 10)
 
 ```bash
 cd api/OdontoClinic.Api
-dotnet user-secrets set "ConnectionStrings:Supabase" "Host=aws-0-XX.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.TU_REF;Password=TU_CLAVE;SSL Mode=Require"
-dotnet user-secrets set "Supabase:Url" "https://TU_REF.supabase.co"
-dotnet user-secrets set "Supabase:SecretKey" "sb_secret_..."   # nunca en el frontend ni en git
+dotnet user-secrets set "ConnectionStrings:MySql" "Server=127.0.0.1;Port=3306;Database=odontoclinic;User=odontoclinic;Password=TU_CLAVE;SslMode=Disabled"
+dotnet user-secrets set "Auth:ClaveJwt" "una-clave-aleatoria-de-al-menos-32-caracteres"
 dotnet run --launch-profile http          # http://localhost:5098
+dotnet run -- crear-admin tu.usuario "TuClave123" "Tu Nombre"   # primer administrador
 ```
 
-- Los tokens se validan con las claves públicas del proyecto (`/auth/v1/.well-known/jwks.json`).
-  Si tu proyecto aún usa el secreto JWT antiguo (HS256), configura también `Supabase:JwtSecret`.
-- En producción usa variables de entorno: `ConnectionStrings__Supabase`, `Supabase__Url`, `Supabase__SecretKey`, `Cors__Origenes__0`.
-- `Supabase:RegistroAbierto` (por defecto `true`) deja que cualquiera cree su cuenta de operador. Ponlo en `false` para que solo el administrador cree usuarios.
+- `Auth:ClaveJwt` firma los tokens: aleatoria, de 32 caracteres o más, y nunca en git ni en el frontend.
+- `Auth:RegistroAbierto` (por defecto `true`) deja que cualquiera cree su cuenta de operador. Ponlo en `false` para que solo el administrador cree usuarios.
+- `crear-admin` también sirve para restablecer la contraseña de un administrador desde la consola del servidor.
 - Los usuarios creados sin correo reciben uno interno (`usuario@usuarios.odontoclinic.local`) e ingresan con su nombre de usuario.
-- El ingreso admite 10 intentos por minuto por IP.
+- El ingreso admite 10 intentos por minuto por IP. Al desactivar a un usuario o restablecer su contraseña, se cierran sus sesiones.
 - En desarrollo, la especificación OpenAPI está en `/openapi/v1.json`.
+
+### Pasar los datos desde Supabase
+
+`herramientas/migrar-a-mysql` copia usuarios (con sus contraseñas, que siguen sirviendo), pacientes, historias,
+firmas, PDF archivados, anotaciones, el centro y su logo. Solo lee Supabase y se puede ejecutar varias veces
+(agrega o actualiza lo nuevo); al final compara cuántos registros hay en cada lado.
+
+```bash
+cd herramientas/migrar-a-mysql
+dotnet run                     # pide las cadenas de Supabase y MySQL, la URL y la clave secreta de Supabase
+dotnet run -- --verificar      # solo compara
+```
 
 ### 3. Frontend (Angular 22)
 
@@ -123,7 +130,7 @@ Requiere Node 22.22+ o 24.15+.
 
 ```bash
 cd frontend
-# Edita src/environments/environment.development.ts con la URL y la clave pública de Supabase
+# src/environments/environment.development.ts apunta a la API local (http://localhost:5098/api)
 npm install
 npm start                                 # http://localhost:4200
 ```
@@ -134,30 +141,21 @@ Todo va en un solo repositorio, pero cada parte se publica en un servicio distin
 
 | Parte | Dónde | Cómo |
 |---|---|---|
-| Base de datos, usuarios y archivos | Supabase | Ejecuta las migraciones de `supabase/migrations/` en orden. |
-| API (.NET 10) | Render, Railway, Fly.io o Azure (con Docker) | `api/Dockerfile`. Vercel no ejecuta .NET. |
+| Base de datos | MySQL 8.4 en el mismo servidor de la API | `herramientas/servidor/instalar-mysql.ps1` |
+| API (.NET 10) | Servidor Windows con IIS (o Docker) | Hosting Bundle de .NET 10; `api/Dockerfile` si usas contenedores. Vercel no ejecuta .NET. |
 | Frontend (Angular) | Vercel | `frontend/vercel.json`. |
 
-### API (por ejemplo, en Render)
+### API
 
-1. *New › Web Service*, conecta el repositorio, *Root Directory* `api`, *Runtime* Docker.
-2. Variables de entorno:
-   - `ConnectionStrings__Supabase`: cadena del *Session pooler*.
-   - `Supabase__Url`: `https://TU_REF.supabase.co`.
-   - `Supabase__SecretKey`: la clave secreta (solo aquí).
-   - `Cors__Origenes__0`: la URL del frontend en Vercel, por ejemplo `https://odontoclinic.vercel.app`.
-3. Comprueba que `https://tu-api…/salud` responda.
+Configura en `appsettings.Production.json` (o variables de entorno `ConnectionStrings__MySql`, `Auth__ClaveJwt`, `Cors__Origenes__0`):
+la cadena de MySQL, la clave de los tokens y la URL del frontend. Comprueba que `https://tu-api…/salud` responda.
 
 ### Frontend (Vercel)
 
 1. *Add New › Project*, importa el repositorio y pon *Root Directory* en `frontend`. El resto lo toma de `vercel.json`.
 2. Variables de entorno (se usan al compilar, en `scripts/entorno.mjs`):
-   - `SUPABASE_URL`.
-   - `SUPABASE_KEY`: la clave **pública** (publishable/anon). El script rechaza la secreta.
-   - `API_URL`: `https://tu-api…/api`.
+   - `API_URL` (opcional): `https://tu-api…/api`. Sin ella se usa la de `src/environments/environment.ts`.
 3. Cada push a `main` vuelve a publicar.
-
-Al final, agrega la URL de Vercel en Supabase: *Authentication › URL Configuration › Site URL*.
 
 ## Usuarios y roles
 
@@ -169,13 +167,10 @@ Al final, agrega la URL de Vercel en Supabase: *Authentication › URL Configura
 
 **Superadministradora:** el usuario `mariela.llaque` ya está creado con rol admin (su contraseña no se guarda en el repositorio).
 
-**Otro administrador**: regístrate desde la pantalla de ingreso y luego ejecuta en el SQL Editor:
+**Otro administrador**: créalo desde **Usuarios** con rol admin, o en el servidor con
+`dotnet OdontoClinic.Api.dll crear-admin tu.usuario "TuClave123"`.
 
-```sql
-update public.operadores set rol = 'admin' where usuario = 'tu.usuario';
-```
-
-A partir de ahí, crea los demás usuarios en **Usuarios**. Al desactivar a alguien, también queda bloqueado en Supabase Auth.
+Al desactivar a alguien, sus sesiones abiertas se cierran y ya no puede ingresar.
 
 ## Cambiar los campos de un formato o su ubicación en el PDF
 
@@ -210,6 +205,8 @@ esta empieza en una nueva hoja del PDF.
 |---|---|---|
 | POST | `/api/auth/ingresar` | Ingreso con usuario o correo (sin sesión) |
 | POST | `/api/auth/registro` | Crear cuenta de operador (si el registro está abierto) |
+| POST | `/api/auth/refrescar` | Renueva el token de acceso con el refresh token |
+| POST | `/api/auth/salir` | Cierra la sesión (revoca el refresh token) |
 | GET/PUT | `/api/me` | Mi cuenta |
 | POST | `/api/me/clave` | Cambiar mi contraseña |
 | GET/POST | `/api/usuarios` | Listar y crear usuarios (admin) |

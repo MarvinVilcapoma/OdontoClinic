@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace OdontoClinic.Api.Datos;
 
 /// <summary>
-/// Mapea las tablas creadas por supabase/migrations. El esquema lo gobierna Supabase,
+/// Mapea las tablas de mysql/esquema.sql (MySQL 8.4). El esquema lo gobierna ese script,
 /// por eso aquí no se usan migraciones de EF.
+/// Fechas: todo en UTC (la conexión fija time_zone = '+00:00', ver ZonaHorariaUtc).
 /// </summary>
 public class OdontoDbContext(DbContextOptions<OdontoDbContext> options) : DbContext(options)
 {
@@ -15,6 +17,29 @@ public class OdontoDbContext(DbContextOptions<OdontoDbContext> options) : DbCont
     public DbSet<Documento> Documentos => Set<Documento>();
     public DbSet<AnotacionPdf> Anotaciones => Set<AnotacionPdf>();
     public DbSet<Centro> Centro => Set<Centro>();
+    public DbSet<Sesion> Sesiones => Set<Sesion>();
+    public DbSet<Archivo> Archivos => Set<Archivo>();
+
+    /// <summary>DATETIME de MySQL no guarda zona: se guarda UTC y se lee como UTC.</summary>
+    private sealed class UtcConverter() : ValueConverter<DateTimeOffset, DateTime>(
+        v => v.UtcDateTime,
+        v => new DateTimeOffset(DateTime.SpecifyKind(v, DateTimeKind.Utc)));
+
+    private sealed class FechaConverter() : ValueConverter<DateOnly, DateTime>(
+        v => v.ToDateTime(TimeOnly.MinValue),
+        v => DateOnly.FromDateTime(v));
+
+    private sealed class HoraConverter() : ValueConverter<TimeOnly, TimeSpan>(
+        v => v.ToTimeSpan(),
+        v => TimeOnly.FromTimeSpan(v));
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder c)
+    {
+        c.Properties<DateTimeOffset>().HaveConversion<UtcConverter>().HaveColumnType("datetime(6)");
+        c.Properties<DateOnly>().HaveConversion<FechaConverter>().HaveColumnType("date");
+        c.Properties<TimeOnly>().HaveConversion<HoraConverter>().HaveColumnType("time");
+        c.Properties<Guid>().HaveColumnType("char(36)");
+    }
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -22,12 +47,13 @@ public class OdontoDbContext(DbContextOptions<OdontoDbContext> options) : DbCont
         {
             e.ToTable("operadores");
             e.HasKey(x => x.Id);
-            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
             e.Property(x => x.NombreCompleto).HasColumnName("nombre_completo");
             e.Property(x => x.Usuario).HasColumnName("usuario");
             e.Property(x => x.Correo).HasColumnName("correo");
             e.Property(x => x.Rol).HasColumnName("rol");
             e.Property(x => x.Activo).HasColumnName("activo");
+            e.Property(x => x.ClaveHash).HasColumnName("clave_hash");
             e.Property(x => x.CreadoEn).HasColumnName("creado_en").ValueGeneratedOnAdd();
             e.Ignore(x => x.VeTodo);
             e.Ignore(x => x.EsAdmin);
@@ -67,7 +93,7 @@ public class OdontoDbContext(DbContextOptions<OdontoDbContext> options) : DbCont
             e.Property(x => x.Estado).HasColumnName("estado");
             e.Property(x => x.SeccionActual).HasColumnName("seccion_actual");
             e.Property(x => x.Avance).HasColumnName("avance");
-            e.Property(x => x.Datos).HasColumnName("datos").HasColumnType("jsonb");
+            e.Property(x => x.Datos).HasColumnName("datos").HasColumnType("json");
             e.Property(x => x.CreadoEn).HasColumnName("creado_en").ValueGeneratedOnAdd();
             e.Property(x => x.ActualizadoEn).HasColumnName("actualizado_en").ValueGeneratedOnAddOrUpdate();
             e.Property(x => x.FinalizadaEn).HasColumnName("finalizada_en");
@@ -121,9 +147,32 @@ public class OdontoDbContext(DbContextOptions<OdontoDbContext> options) : DbCont
             e.ToTable("anotaciones_pdf");
             e.HasKey(x => x.HistoriaId);
             e.Property(x => x.HistoriaId).HasColumnName("historia_id");
-            e.Property(x => x.Datos).HasColumnName("datos").HasColumnType("jsonb");
+            e.Property(x => x.Datos).HasColumnName("datos").HasColumnType("json");
             e.Property(x => x.ActualizadoPor).HasColumnName("actualizado_por");
             e.Property(x => x.ActualizadoEn).HasColumnName("actualizado_en");
+        });
+
+        b.Entity<Sesion>(e =>
+        {
+            e.ToTable("sesiones");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.OperadorId).HasColumnName("operador_id");
+            e.Property(x => x.TokenHash).HasColumnName("token_hash");
+            e.Property(x => x.CreadaEn).HasColumnName("creada_en");
+            e.Property(x => x.ExpiraEn).HasColumnName("expira_en");
+            e.Property(x => x.RevocadaEn).HasColumnName("revocada_en");
+        });
+
+        b.Entity<Archivo>(e =>
+        {
+            e.ToTable("archivos");
+            e.HasKey(x => x.Ruta);
+            e.Property(x => x.Ruta).HasColumnName("ruta");
+            e.Property(x => x.Tipo).HasColumnName("tipo");
+            e.Property(x => x.Contenido).HasColumnName("contenido").HasColumnType("longblob");
+            e.Property(x => x.Tamano).HasColumnName("tamano");
+            e.Property(x => x.CreadoEn).HasColumnName("creado_en");
         });
     }
 }

@@ -18,15 +18,18 @@ builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false); // no anunciar
 // Producción sin registros: ni consola, ni archivo, ni Visor de eventos de Windows (datos clínicos).
 if (!builder.Environment.IsDevelopment()) builder.Logging.ClearProviders();
 
-var conexion = builder.Configuration.GetConnectionString("Supabase");
+var conexion = builder.Configuration.GetConnectionString("MySql");
 if (string.IsNullOrWhiteSpace(conexion))
-    throw new InvalidOperationException("Falta ConnectionStrings:Supabase (ver README).");
+    throw new InvalidOperationException("Falta ConnectionStrings:MySql (ver README).");
 
-builder.Services.AddDbContext<OdontoDbContext>(o => o.UseNpgsql(conexion));
+// MySQL 8.4. Cada conexión trabaja en UTC (las fechas se guardan y leen en UTC).
+builder.Services.AddDbContext<OdontoDbContext>(o => o
+    .UseMySQL(conexion, m => m.EnableRetryOnFailure(3))
+    .AddInterceptors(new ZonaHorariaUtc()));
 builder.Services.AddSingleton<CatalogoFormatos>();
 builder.Services.AddScoped<ServicioPdf>();
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddSupabaseAuth(builder.Configuration);
+builder.Services.AddAutenticacion(builder.Configuration);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ManejadorErrores>();
 builder.Services.AddOpenApi();
@@ -59,6 +62,34 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithExposedHeaders("Content-Disposition")));
 
 var app = builder.Build();
+
+// Consola: dotnet OdontoClinic.Api.dll crear-admin <usuario> <contraseña> ["Nombre completo"]
+// Crea el administrador o, si ya existe, le pone esa contraseña, lo activa y lo hace admin.
+if (args.Length >= 3 && args[0] == "crear-admin")
+{
+    using var alcance = app.Services.CreateScope();
+    var db = alcance.ServiceProvider.GetRequiredService<OdontoDbContext>();
+    var (usuario, clave) = (args[1].Trim().ToLowerInvariant(), args[2]);
+    if (clave.Length < 8) { Console.Error.WriteLine("La contraseña debe tener al menos 8 caracteres."); return 1; }
+    var op = await db.Operadores.FirstOrDefaultAsync(o => o.Usuario == usuario);
+    if (op is null)
+    {
+        op = new Operador
+        {
+            Id = Guid.NewGuid(),
+            Usuario = usuario,
+            Correo = $"{usuario}@{builder.Configuration["Auth:DominioCorreoInterno"] ?? "usuarios.odontoclinic.local"}",
+            NombreCompleto = args.Length > 3 ? args[3] : usuario,
+        };
+        db.Operadores.Add(op);
+    }
+    op.Rol = Roles.Admin;
+    op.Activo = true;
+    op.ClaveHash = Cuentas.CifrarClave(clave);
+    await db.SaveChangesAsync();
+    Console.WriteLine($"Administrador listo: {usuario}");
+    return 0;
+}
 
 app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment())
@@ -109,6 +140,7 @@ api.MapHistorias();
 api.MapCentro();
 
 app.Run();
+return 0;
 
 /// <summary>Convierte errores conocidos en respuestas claras para el frontend.</summary>
 internal sealed class ManejadorErrores(IProblemDetailsService problemas, ILogger<ManejadorErrores> log) : IExceptionHandler
@@ -119,7 +151,6 @@ internal sealed class ManejadorErrores(IProblemDetailsService problemas, ILogger
         {
             UsuarioInactivoException => (StatusCodes.Status403Forbidden, e.Message),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Sesión no válida."),
-            SupabaseException s => (StatusCodes.Status502BadGateway, $"Supabase respondió: {s.Message}"),
             _ => (StatusCodes.Status500InternalServerError, "Ocurrió un error inesperado."),
         };
         if (estado >= 500) log.LogError(e, "Error no controlado");

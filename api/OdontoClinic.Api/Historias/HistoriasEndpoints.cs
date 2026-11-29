@@ -74,7 +74,7 @@ public static class HistoriasEndpoints
             var t = buscar.Trim();
             q = long.TryParse(t, out var nro)
                 ? q.Where(h => h.Numero == nro)
-                : q.Where(h => EF.Functions.ILike((h.Paciente.Apellidos ?? "") + " " + (h.Paciente.Nombres ?? ""), $"%{t}%"));
+                : q.Where(h => EF.Functions.Like((h.Paciente.Apellidos ?? "") + " " + (h.Paciente.Nombres ?? ""), $"%{t}%"));
         }
 
         var filas = await q.OrderByDescending(h => h.ActualizadoEn).Take(200).ToListAsync(ct);
@@ -210,7 +210,7 @@ public static class HistoriasEndpoints
         h.FinalizadaEn = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
 
-        // Versión final del PDF guardada como archivo en Supabase Storage.
+        // Versión final del PDF guardada en la tabla archivos.
         await pdf.Archivar(h, (await actual.ObtenerAsync(ct)).Id, ct);
         return Results.Ok(Detalle(h, formato));
     }
@@ -250,20 +250,20 @@ public static class HistoriasEndpoints
         return Results.Ok(docs);
     }
 
-    private static async Task<IResult> DescargarDocumento(Guid id, Guid docId, OdontoDbContext db, OperadorActual actual, SupabaseCliente supabase, CancellationToken ct)
+    private static async Task<IResult> DescargarDocumento(Guid id, Guid docId, OdontoDbContext db, OperadorActual actual, Almacen almacen, CancellationToken ct)
     {
         var h = await (await Visibles(db, actual, ct)).AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
         if (h is null) return Results.NotFound();
         var doc = await db.Documentos.AsNoTracking().FirstOrDefaultAsync(d => d.Id == docId && d.HistoriaId == id, ct);
         if (doc is null) return Results.NotFound();
 
-        var bytes = await supabase.Descargar(doc.Ruta, ct);
+        var bytes = await almacen.Descargar(doc.Ruta, ct);
         return bytes is null
             ? Results.Problem("El archivo ya no está en Storage.", statusCode: 404)
             : Results.File(bytes, "application/pdf", $"HC-{h.NumeroMostrado}-v{doc.Version}.pdf");
     }
 
-    private static async Task<IResult> Eliminar(Guid id, OdontoDbContext db, OperadorActual actual, SupabaseCliente supabase, CancellationToken ct)
+    private static async Task<IResult> Eliminar(Guid id, OdontoDbContext db, OperadorActual actual, Almacen almacen, CancellationToken ct)
     {
         var h = await (await Visibles(db, actual, ct)).FirstOrDefaultAsync(x => x.Id == id, ct);
         if (h is null) return Results.NotFound();
@@ -273,7 +273,7 @@ public static class HistoriasEndpoints
         // Borra también sus archivos (firmas y PDF archivados).
         var rutas = h.Firmas.Select(f => f.Ruta)
             .Concat(await db.Documentos.Where(d => d.HistoriaId == id).Select(d => d.Ruta).ToListAsync(ct));
-        await supabase.Eliminar(rutas, ct);
+        await almacen.Eliminar(rutas, ct);
 
         var paciente = h.Paciente;
         db.Historias.Remove(h);

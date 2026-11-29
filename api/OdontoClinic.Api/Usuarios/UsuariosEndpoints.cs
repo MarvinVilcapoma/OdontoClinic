@@ -1,5 +1,3 @@
-using System.Net;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -16,6 +14,7 @@ public record RegistroReq(string Nombre, string Usuario, string? Correo, string 
 public record CrearUsuarioReq(string Nombre, string Usuario, string? Correo, string Clave, string Rol);
 public record EditarUsuarioReq(string Nombre, string Rol, bool Activo);
 public record ClaveReq(string Clave);
+public record RefrescarReq(string RefreshToken);
 public record CambiarClaveReq(string Actual, string Nueva);
 public record EditarPerfilReq(string Nombre);
 
@@ -31,9 +30,18 @@ public static partial class UsuariosEndpoints
     {
         // ───────────── Acceso (sin sesión) ─────────────
         var auth = app.MapGroup("/api/auth").WithTags("Acceso").AllowAnonymous().RequireRateLimiting(PoliticaAuth);
-        auth.MapGet("/config", (IOptions<SupabaseOpciones> o) => new { registroAbierto = o.Value.RegistroAbierto });
+        auth.MapGet("/config", (IOptions<AuthOpciones> o) => new { registroAbierto = o.Value.RegistroAbierto });
         auth.MapPost("/ingresar", Ingresar);
         auth.MapPost("/registro", Registrar);
+        // Renovar el token de acceso y cerrar sesión (el refresh token se envía en el cuerpo).
+        var sesion = app.MapGroup("/api/auth").WithTags("Acceso").AllowAnonymous();
+        sesion.MapPost("/refrescar", async (RefrescarReq req, Cuentas cuentas, CancellationToken ct) =>
+            await cuentas.Refrescar(req.RefreshToken, ct) is { } s ? Results.Ok(s) : Results.Problem("La sesión venció. Ingresa de nuevo.", statusCode: 401));
+        sesion.MapPost("/salir", async (RefrescarReq req, Cuentas cuentas, CancellationToken ct) =>
+        {
+            await cuentas.Revocar(req.RefreshToken, ct);
+            return Results.NoContent();
+        });
 
         // ───────────── Mi cuenta ─────────────
         api.MapGet("/me", async (OperadorActual actual, CancellationToken ct) => Dto(await actual.ObtenerAsync(ct))).WithTags("Mi cuenta");
@@ -69,10 +77,10 @@ public static partial class UsuariosEndpoints
         return null;
     }
 
-    private static string CorreoDe(string usuario, string? correo, SupabaseOpciones o) =>
+    private static string CorreoDe(string usuario, string? correo, AuthOpciones o) =>
         string.IsNullOrWhiteSpace(correo) ? $"{usuario}@{o.DominioCorreoInterno}" : correo.Trim().ToLowerInvariant();
 
-    private static async Task<IResult> Ingresar(IngresarReq req, OdontoDbContext db, SupabaseCliente supabase, CancellationToken ct)
+    private static async Task<IResult> Ingresar(IngresarReq req, OdontoDbContext db, Cuentas cuentas, CancellationToken ct)
     {
         var usuario = Normalizar(req.Usuario);
         var incorrecto = Results.Problem("Usuario o contraseña incorrectos.", statusCode: 401);
@@ -80,25 +88,15 @@ public static partial class UsuariosEndpoints
 
         // Se acepta el nombre de usuario o el correo.
         var op = usuario.Contains('@')
-            ? await db.Operadores.AsNoTracking().FirstOrDefaultAsync(o => o.Correo == usuario, ct)
-            : await db.Operadores.AsNoTracking().FirstOrDefaultAsync(o => o.Usuario == usuario, ct);
-        var correo = op?.Correo ?? (usuario.Contains('@') ? usuario : null);
-        if (correo is null) return incorrecto;
-        if (op is { Activo: false }) return Results.Problem("Tu usuario está desactivado. Consulta con el administrador.", statusCode: 403);
-
-        try
-        {
-            return Results.Ok(await supabase.IniciarSesion(correo, req.Clave, ct));
-        }
-        catch (SupabaseException e) when (e.Estado is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized)
-        {
-            return e.Message.Contains("not confirmed", StringComparison.OrdinalIgnoreCase)
-                ? Results.Problem("Confirma tu correo antes de ingresar.", statusCode: 401)
-                : incorrecto;
-        }
+            ? await db.Operadores.FirstOrDefaultAsync(o => o.Correo == usuario, ct)
+            : await db.Operadores.FirstOrDefaultAsync(o => o.Usuario == usuario, ct);
+        // Se compara siempre (aunque no exista) para no revelar qué usuarios existen por el tiempo de respuesta.
+        if (!Cuentas.ClaveCorrecta(req.Clave, op?.ClaveHash) || op is null) return incorrecto;
+        if (!op.Activo) return Results.Problem("Tu usuario está desactivado. Consulta con el administrador.", statusCode: 403);
+        return Results.Ok(await cuentas.Emitir(op, ct));
     }
 
-    private static async Task<IResult> Registrar(RegistroReq req, OdontoDbContext db, SupabaseCliente supabase, IOptions<SupabaseOpciones> opciones, CancellationToken ct)
+    private static async Task<IResult> Registrar(RegistroReq req, OdontoDbContext db, Cuentas cuentas, IOptions<AuthOpciones> opciones, CancellationToken ct)
     {
         var o = opciones.Value;
         if (!o.RegistroAbierto) return Results.Problem("El registro está cerrado. Pide una cuenta al administrador.", statusCode: 403);
@@ -106,18 +104,22 @@ public static partial class UsuariosEndpoints
         var usuario = Normalizar(req.Usuario);
         if (await ValidarNuevo(db, req.Nombre, usuario, req.Correo, req.Clave, ct) is { } error) return error;
 
-        var correo = CorreoDe(usuario, req.Correo, o);
-        try
-        {
-            await supabase.CrearUsuario(correo, req.Clave, req.Nombre.Trim(), usuario, Roles.Operador, ct);
-            return Results.Ok(await supabase.IniciarSesion(correo, req.Clave, ct));
-        }
-        catch (SupabaseException e) when (e.Estado is HttpStatusCode.UnprocessableEntity or HttpStatusCode.BadRequest)
-        {
-            return Invalido("correo", e.Message.Contains("already", StringComparison.OrdinalIgnoreCase)
-                ? "Ese correo ya tiene una cuenta." : e.Message);
-        }
+        var op = Nuevo(req.Nombre, usuario, CorreoDe(usuario, req.Correo, o), req.Clave, Roles.Operador);
+        db.Operadores.Add(op);
+        await db.SaveChangesAsync(ct);
+        return Results.Ok(await cuentas.Emitir(op, ct));
     }
+
+    private static Operador Nuevo(string nombre, string usuario, string correo, string clave, string rol) => new()
+    {
+        Id = Guid.NewGuid(),
+        NombreCompleto = nombre.Trim(),
+        Usuario = usuario,
+        Correo = correo,
+        Rol = rol,
+        Activo = true,
+        ClaveHash = Cuentas.CifrarClave(clave),
+    };
 
     private static async Task<IResult> EditarPerfil(EditarPerfilReq req, OperadorActual actual, OdontoDbContext db, CancellationToken ct)
     {
@@ -128,19 +130,13 @@ public static partial class UsuariosEndpoints
         return Results.Ok(Dto(op));
     }
 
-    private static async Task<IResult> CambiarClave(CambiarClaveReq req, OperadorActual actual, SupabaseCliente supabase, CancellationToken ct)
+    private static async Task<IResult> CambiarClave(CambiarClaveReq req, OperadorActual actual, OdontoDbContext db, Cuentas cuentas, CancellationToken ct)
     {
         if ((req.Nueva ?? "").Length < ClaveMinima) return Invalido("nueva", $"La contraseña nueva debe tener al menos {ClaveMinima} caracteres.");
         var op = await actual.ObtenerAsync(ct);
-        try
-        {
-            await supabase.IniciarSesion(op.Correo ?? "", req.Actual ?? "", ct);
-        }
-        catch (SupabaseException)
-        {
-            return Invalido("actual", "La contraseña actual no es correcta.");
-        }
-        await supabase.ActualizarUsuario(op.Id, clave: req.Nueva, ct: ct);
+        if (!Cuentas.ClaveCorrecta(req.Actual ?? "", op.ClaveHash)) return Invalido("actual", "La contraseña actual no es correcta.");
+        op.ClaveHash = Cuentas.CifrarClave(req.Nueva!);
+        await db.SaveChangesAsync(ct);
         return Results.NoContent();
     }
 
@@ -163,29 +159,21 @@ public static partial class UsuariosEndpoints
         return Results.Ok(lista);
     }
 
-    private static async Task<IResult> Crear(CrearUsuarioReq req, OperadorActual actual, OdontoDbContext db, SupabaseCliente supabase,
-        IOptions<SupabaseOpciones> opciones, CancellationToken ct)
+    private static async Task<IResult> Crear(CrearUsuarioReq req, OperadorActual actual, OdontoDbContext db,
+        IOptions<AuthOpciones> opciones, CancellationToken ct)
     {
         if (await Admin(actual, ct) is null) return SoloAdmin;
         var usuario = Normalizar(req.Usuario);
         if (!Roles.Todos.Contains(req.Rol)) return Invalido("rol", "Rol inválido.");
         if (await ValidarNuevo(db, req.Nombre, usuario, req.Correo, req.Clave, ct) is { } error) return error;
 
-        try
-        {
-            var id = await supabase.CrearUsuario(CorreoDe(usuario, req.Correo, opciones.Value), req.Clave, req.Nombre.Trim(), usuario, req.Rol, ct);
-            var op = await db.Operadores.AsNoTracking().FirstOrDefaultAsync(o => o.Id == id, ct);
-            return op is null
-                ? Results.Problem("El usuario se creó en Supabase pero no su perfil. ¿Se ejecutaron las migraciones?", statusCode: 500)
-                : Results.Created($"/api/usuarios/{id}", new UsuarioDto(op.Id, op.NombreCompleto, op.Usuario, op.Correo, op.Rol, op.Activo, op.CreadoEn, 0));
-        }
-        catch (SupabaseException e) when (e.Estado is HttpStatusCode.UnprocessableEntity or HttpStatusCode.BadRequest)
-        {
-            return Invalido("correo", e.Message);
-        }
+        var op = Nuevo(req.Nombre, usuario, CorreoDe(usuario, req.Correo, opciones.Value), req.Clave, req.Rol);
+        db.Operadores.Add(op);
+        await db.SaveChangesAsync(ct);
+        return Results.Created($"/api/usuarios/{op.Id}", new UsuarioDto(op.Id, op.NombreCompleto, op.Usuario, op.Correo, op.Rol, op.Activo, op.CreadoEn, 0));
     }
 
-    private static async Task<IResult> Editar(Guid id, EditarUsuarioReq req, OperadorActual actual, OdontoDbContext db, SupabaseCliente supabase, CancellationToken ct)
+    private static async Task<IResult> Editar(Guid id, EditarUsuarioReq req, OperadorActual actual, OdontoDbContext db, Cuentas cuentas, CancellationToken ct)
     {
         var admin = await Admin(actual, ct);
         if (admin is null) return SoloAdmin;
@@ -197,7 +185,8 @@ public static partial class UsuariosEndpoints
         var op = await db.Operadores.FirstOrDefaultAsync(o => o.Id == id, ct);
         if (op is null) return Results.NotFound();
 
-        if (op.Activo != req.Activo) await supabase.ActualizarUsuario(id, bloqueado: !req.Activo, ct: ct);
+        // Al desactivar, se cierran sus sesiones abiertas.
+        if (op.Activo && !req.Activo) await cuentas.RevocarTodas(id, ct);
         op.NombreCompleto = req.Nombre.Trim();
         op.Rol = req.Rol;
         op.Activo = req.Activo;
@@ -206,12 +195,16 @@ public static partial class UsuariosEndpoints
             await db.Historias.CountAsync(h => h.OperadorId == id, ct)));
     }
 
-    private static async Task<IResult> RestablecerClave(Guid id, ClaveReq req, OperadorActual actual, OdontoDbContext db, SupabaseCliente supabase, CancellationToken ct)
+    private static async Task<IResult> RestablecerClave(Guid id, ClaveReq req, OperadorActual actual, OdontoDbContext db, Cuentas cuentas, CancellationToken ct)
     {
         if (await Admin(actual, ct) is null) return SoloAdmin;
         if ((req.Clave ?? "").Length < ClaveMinima) return Invalido("clave", $"La contraseña debe tener al menos {ClaveMinima} caracteres.");
-        if (!await db.Operadores.AnyAsync(o => o.Id == id, ct)) return Results.NotFound();
-        await supabase.ActualizarUsuario(id, clave: req.Clave, ct: ct);
+        var op = await db.Operadores.FirstOrDefaultAsync(o => o.Id == id, ct);
+        if (op is null) return Results.NotFound();
+        op.ClaveHash = Cuentas.CifrarClave(req.Clave!);
+        await db.SaveChangesAsync(ct);
+        // Con la contraseña restablecida, las sesiones anteriores de ese usuario dejan de valer.
+        await cuentas.RevocarTodas(id, ct);
         return Results.NoContent();
     }
 }

@@ -1,6 +1,6 @@
 # API de OdontoClinic (.NET 10). Construir desde la carpeta api/:
 #   docker build -t odontoclinic-api .
-#   docker run -p 8080:8080 -e ConnectionStrings__Supabase=... -e Supabase__Url=... -e Supabase__SecretKey=... -e Cors__Origenes__0=https://tu-app.vercel.app odontoclinic-api
+#   docker run -p 8080:8080 -e ConnectionStrings__MySql=... -e Auth__ClaveJwt=... -e Cors__Origenes__0=https://tu-app.vercel.app odontoclinic-api
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS compilar
 WORKDIR /src
 COPY OdontoClinic.slnx ./

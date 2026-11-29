@@ -1,43 +1,78 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { Session, createClient } from '@supabase/supabase-js';
 import { catchError, from, switchMap, throwError } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 
-interface SesionApi {
+/** Sesión que entrega la API (/auth/ingresar, /auth/refrescar). */
+export interface Sesion {
   access_token: string;
   refresh_token: string;
+  /** Vencimiento del token de acceso (segundos desde 1970). */
+  expires_at: number;
+  user: { id: string; email: string };
+}
+
+const CLAVE = 'odontoclinic.sesion';
+/** Se renueva el token si le queda menos de este margen. */
+const MARGEN_MS = 60_000;
+
+function leer(): Sesion | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(CLAVE) ?? 'null') as Sesion | null;
+    return s?.access_token && s?.refresh_token ? s : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Sesión de usuario. El ingreso por nombre de usuario lo resuelve la API (que conoce el correo
- * interno) y devuelve una sesión de Supabase Auth; aquí solo se guarda y se refresca.
+ * Sesión de usuario con la API de OdontoClinic.
+ * - El token de acceso dura poco (1 h); se renueva solo con el refresh token antes de vencer.
+ * - Se guarda en este navegador y se comparte entre pestañas.
  */
 @Injectable({ providedIn: 'root' })
 export class Auth {
-  readonly supabase = createClient(environment.supabaseUrl, environment.supabaseKey, {
-    auth: { persistSession: true, autoRefreshToken: true },
-  });
-
-  readonly sesion = signal<Session | null>(null);
+  readonly sesion = signal<Sesion | null>(leer());
   readonly correo = computed(() => this.sesion()?.user.email ?? '');
-  readonly listo: Promise<void>;
+  readonly listo: Promise<void> = Promise.resolve();
+  private renovando: Promise<string | null> | null = null;
 
   constructor() {
-    this.listo = this.supabase.auth.getSession().then(({ data }) => this.sesion.set(data.session));
-    this.supabase.auth.onAuthStateChange((_evento, sesion) => this.sesion.set(sesion));
+    // Otra pestaña ingresó, renovó o cerró sesión.
+    window.addEventListener('storage', (e) => {
+      if (e.key === CLAVE) this.sesion.set(leer());
+    });
   }
 
+  /** Token de acceso vigente (lo renueva si está por vencer). */
   async token(): Promise<string | null> {
-    const { data } = await this.supabase.auth.getSession();
-    return data.session?.access_token ?? null;
+    const s = this.sesion();
+    if (!s) return null;
+    if (s.expires_at * 1000 - Date.now() > MARGEN_MS) return s.access_token;
+    // Una sola renovación a la vez, aunque varias llamadas pidan el token juntas.
+    this.renovando ??= this.renovar(s.refresh_token).finally(() => (this.renovando = null));
+    return this.renovando;
+  }
+
+  private async renovar(refresh: string): Promise<string | null> {
+    try {
+      const nueva = await this.pedir<Sesion>('/auth/refrescar', { refreshToken: refresh });
+      this.guardar(nueva);
+      return nueva.access_token;
+    } catch (e) {
+      // Sin conexión: se sigue con el token actual (la API dirá si ya no sirve).
+      if (e instanceof ErrorApi && e.estado === 401) {
+        this.borrar();
+        return null;
+      }
+      return this.sesion()?.access_token ?? null;
+    }
   }
 
   async configuracion(): Promise<{ registroAbierto: boolean }> {
     try {
-      return await this.post<{ registroAbierto: boolean }>('/auth/config', undefined, 'GET');
+      return await this.pedir<{ registroAbierto: boolean }>('/auth/config', undefined, 'GET');
     } catch {
       return { registroAbierto: false };
     }
@@ -45,24 +80,39 @@ export class Auth {
 
   /** Ingresa con nombre de usuario o correo. */
   async ingresar(usuario: string, clave: string): Promise<void> {
-    await this.guardar(await this.post<SesionApi>('/auth/ingresar', { usuario, clave }));
+    this.guardar(await this.pedir<Sesion>('/auth/ingresar', { usuario, clave }));
   }
 
   async registrar(datos: { nombre: string; usuario: string; correo: string | null; clave: string }): Promise<void> {
-    await this.guardar(await this.post<SesionApi>('/auth/registro', datos));
+    this.guardar(await this.pedir<Sesion>('/auth/registro', datos));
   }
 
   async salir(): Promise<void> {
-    await this.supabase.auth.signOut();
+    const s = this.sesion();
+    this.borrar();
+    if (s) await this.pedir('/auth/salir', { refreshToken: s.refresh_token }).catch(() => undefined);
   }
 
-  private async guardar(s: SesionApi): Promise<void> {
-    const { error } = await this.supabase.auth.setSession({ access_token: s.access_token, refresh_token: s.refresh_token });
-    if (error) throw new Error('No se pudo iniciar la sesión. Intenta de nuevo.');
+  private guardar(s: Sesion): void {
+    this.sesion.set(s);
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(s));
+    } catch {
+      // Sin almacenamiento (modo privado): la sesión dura mientras la pestaña esté abierta.
+    }
+  }
+
+  private borrar(): void {
+    this.sesion.set(null);
+    try {
+      localStorage.removeItem(CLAVE);
+    } catch {
+      // nada que borrar
+    }
   }
 
   // Se usa fetch (no HttpClient) para no depender del interceptor que a su vez usa este servicio.
-  private async post<T>(ruta: string, cuerpo: unknown, metodo = 'POST'): Promise<T> {
+  private async pedir<T>(ruta: string, cuerpo: unknown, metodo = 'POST'): Promise<T> {
     let resp: Response;
     try {
       resp = await fetch(environment.apiUrl + ruta, {
@@ -71,14 +121,23 @@ export class Auth {
         body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
       });
     } catch {
-      throw new Error('No se pudo conectar con la API. ¿Está en ejecución?');
+      throw new ErrorApi('No se pudo conectar con la API. Revisa tu conexión.', 0);
     }
-    const json = await resp.json().catch(() => null);
+    const json = resp.status === 204 ? null : await resp.json().catch(() => null);
     if (!resp.ok) {
-      if (resp.status === 429) throw new Error('Demasiados intentos. Espera un minuto e inténtalo otra vez.');
-      throw new Error(json?.detail ?? json?.title ?? `Error ${resp.status}`);
+      if (resp.status === 429) throw new ErrorApi('Demasiados intentos. Espera un minuto e inténtalo otra vez.', 429);
+      throw new ErrorApi(json?.detail ?? json?.title ?? `Error ${resp.status}`, resp.status);
     }
     return json as T;
+  }
+}
+
+export class ErrorApi extends Error {
+  constructor(
+    mensaje: string,
+    readonly estado: number,
+  ) {
+    super(mensaje);
   }
 }
 
@@ -97,7 +156,7 @@ export const soloSinSesion: CanActivateFn = async () => {
   return auth.sesion() ? router.createUrlTree(['/']) : true;
 };
 
-/** Agrega el access token de Supabase a las llamadas a la API. */
+/** Agrega el token de acceso a las llamadas a la API. */
 export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(environment.apiUrl)) return next(req);
   const auth = inject(Auth);

@@ -19,10 +19,10 @@ public static class CentroEndpoints
         var g = api.MapGroup("/centro").WithTags("Centro");
         g.MapGet("/", async (OdontoDbContext db, CancellationToken ct) => Dto(await Obtener(db, ct)));
         g.MapPut("/", Editar);
-        g.MapGet("/logo", async (OdontoDbContext db, SupabaseCliente supabase, CancellationToken ct) =>
+        g.MapGet("/logo", async (OdontoDbContext db, Almacen almacen, CancellationToken ct) =>
         {
             var c = await Obtener(db, ct);
-            var img = c.LogoRuta is null ? null : await supabase.Descargar(c.LogoRuta, ct);
+            var img = c.LogoRuta is null ? null : await almacen.Descargar(c.LogoRuta, ct);
             return img is null ? Results.NotFound() : Results.File(img, c.LogoTipo ?? "image/png");
         });
         g.MapPut("/logo", SubirLogo);
@@ -53,7 +53,7 @@ public static class CentroEndpoints
     }
 
     /// <summary>Recibe el logo como data URL o base64 (PNG o JPG de hasta 1 MB) y lo deja en uso.</summary>
-    private static async Task<IResult> SubirLogo(LogoReq req, OperadorActual actual, OdontoDbContext db, SupabaseCliente supabase, CancellationToken ct)
+    private static async Task<IResult> SubirLogo(LogoReq req, OperadorActual actual, OdontoDbContext db, Almacen almacen, CancellationToken ct)
     {
         if (!(await actual.ObtenerAsync(ct)).EsAdmin) return SoloAdmin;
         byte[] img;
@@ -78,14 +78,14 @@ public static class CentroEndpoints
 
         var c = await Fila(db, ct);
         var ruta = $"centro/logo-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}.{ext}";
-        await supabase.Subir(ruta, img, tipo, ct);
+        await almacen.Subir(ruta, img, tipo, ct);
         var anterior = c.LogoRuta;
         c.LogoRuta = ruta;
         c.LogoTipo = tipo;
         c.Logo = "otro";
         c.ActualizadoEn = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
-        if (anterior is not null) await supabase.Eliminar([anterior], ct);
+        if (anterior is not null) await almacen.Eliminar([anterior], ct);
         return Results.Ok(Dto(c));
     }
 

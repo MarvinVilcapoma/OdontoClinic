@@ -8,7 +8,7 @@ namespace OdontoClinic.Api.Pdf;
 public record FirmaPdf(byte[] Imagen, string? Nombre, DateTimeOffset Fecha);
 
 /// <summary>Genera el PDF con las firmas de Storage y archiva versiones finales.</summary>
-public class ServicioPdf(SupabaseCliente supabase, OdontoDbContext db, CatalogoFormatos formatos, ILogger<ServicioPdf> log)
+public class ServicioPdf(Almacen almacen, OdontoDbContext db, CatalogoFormatos formatos, ILogger<ServicioPdf> log)
 {
     public static string NombreArchivo(HistoriaClinica h) =>
         $"HC-{h.NumeroMostrado}-{(h.Paciente.Apellidos ?? "paciente").Trim().Replace(' ', '_')}.pdf";
@@ -22,14 +22,14 @@ public class ServicioPdf(SupabaseCliente supabase, OdontoDbContext db, CatalogoF
         var firmas = new Dictionary<string, FirmaPdf>();
         foreach (var f in h.Firmas)
         {
-            var img = await supabase.Descargar(f.Ruta, ct);
+            var img = await almacen.Descargar(f.Ruta, ct);
             if (img is null) log.LogWarning("No se encontró la imagen de la firma {Ruta}", f.Ruta);
             else firmas[f.Firmante] = new FirmaPdf(img, f.Nombre, f.FirmadoEn);
         }
         var formato = formatos.ObtenerORechazar(h.Formato);
         var centro = await Centro.CentroEndpoints.Obtener(db, ct);
         var logo = new LogoPdf(centro.Logo,
-            centro.Logo == "otro" && centro.LogoRuta is not null ? await supabase.Descargar(centro.LogoRuta, ct) : null, centro.Nombre);
+            centro.Logo == "otro" && centro.LogoRuta is not null ? await almacen.Descargar(centro.LogoRuta, ct) : null, centro.Nombre);
         return formatos.Plantilla(h.Formato) is { } p
             ? GeneradorOficial.Generar(h, formato, p.Mapa, p.Plantilla, firmas, version, logo)
             : GeneradorPdf.Generar(h, formato, firmas);
@@ -41,7 +41,7 @@ public class ServicioPdf(SupabaseCliente supabase, OdontoDbContext db, CatalogoF
         var pdf = await Generar(h, ct);
         var version = (await db.Documentos.Where(d => d.HistoriaId == h.Id).MaxAsync(d => (int?)d.Version, ct) ?? 0) + 1;
         var ruta = $"pdfs/{h.Id}/HC-{h.NumeroMostrado}-v{version}.pdf";
-        await supabase.Subir(ruta, pdf, "application/pdf", ct);
+        await almacen.Subir(ruta, pdf, "application/pdf", ct);
 
         var doc = new Documento { HistoriaId = h.Id, Version = version, Ruta = ruta, TamanoBytes = pdf.Length, GeneradoPor = operadorId };
         db.Documentos.Add(doc);
@@ -59,7 +59,7 @@ public class ServicioPdf(SupabaseCliente supabase, OdontoDbContext db, CatalogoF
         {
             var ultimo = await db.Documentos.AsNoTracking().Where(d => d.HistoriaId == h.Id)
                 .OrderByDescending(d => d.Version).FirstOrDefaultAsync(ct);
-            if (ultimo is not null && await supabase.Descargar(ultimo.Ruta, ct) is { } guardado) return guardado;
+            if (ultimo is not null && await almacen.Descargar(ultimo.Ruta, ct) is { } guardado) return guardado;
         }
         return await Generar(h, ct, version);
     }

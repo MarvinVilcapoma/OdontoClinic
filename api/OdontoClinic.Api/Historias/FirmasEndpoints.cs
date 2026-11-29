@@ -8,7 +8,7 @@ namespace OdontoClinic.Api.Historias;
 
 public record GuardarFirma(string Imagen, string? Nombre);
 
-/// <summary>Firmas dibujadas en pantalla (PNG en Supabase Storage).</summary>
+/// <summary>Firmas dibujadas en pantalla (PNG en la tabla archivos).</summary>
 public static class FirmasEndpoints
 {
     private const int TamanoMaximo = 600 * 1024;
@@ -37,17 +37,17 @@ public static class FirmasEndpoints
         formatos.ObtenerORechazar(h.Formato).Secciones.Where(s => s.EsFirmas)
             .SelectMany(s => s.Firmantes).FirstOrDefault(f => f.Id == firmante);
 
-    private static async Task<IResult> Ver(Guid id, string firmante, OdontoDbContext db, OperadorActual actual, SupabaseCliente supabase, CancellationToken ct)
+    private static async Task<IResult> Ver(Guid id, string firmante, OdontoDbContext db, OperadorActual actual, Almacen almacen, CancellationToken ct)
     {
         var h = await (await HistoriasEndpoints.Visibles(db, actual, ct)).AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
         var firma = h?.Firmas.FirstOrDefault(f => f.Firmante == firmante);
         if (firma is null) return Results.NotFound();
-        var img = await supabase.Descargar(firma.Ruta, ct);
+        var img = await almacen.Descargar(firma.Ruta, ct);
         return img is null ? Results.NotFound() : Results.File(img, "image/png");
     }
 
     private static async Task<IResult> Guardar(Guid id, string firmante, GuardarFirma req, OdontoDbContext db, OperadorActual actual,
-        CatalogoFormatos formatos, SupabaseCliente supabase, ServicioPdf pdf, CancellationToken ct)
+        CatalogoFormatos formatos, Almacen almacen, ServicioPdf pdf, CancellationToken ct)
     {
         var op = await actual.ObtenerAsync(ct);
         var h = await (await HistoriasEndpoints.Visibles(db, actual, ct)).FirstOrDefaultAsync(x => x.Id == id, ct);
@@ -69,7 +69,7 @@ public static class FirmasEndpoints
             return Results.Problem("La firma debe ser una imagen PNG de menos de 600 KB.", statusCode: 400);
 
         var ruta = $"firmas/{h.Id}/{firmante}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}.png";
-        await supabase.Subir(ruta, png, "image/png", ct);
+        await almacen.Subir(ruta, png, "image/png", ct);
 
         var anterior = h.Firmas.FirstOrDefault(f => f.Firmante == firmante);
         var rutaAnterior = anterior?.Ruta;
@@ -85,7 +85,7 @@ public static class FirmasEndpoints
         h.Avance = Progreso.Avance(HistoriasEndpoints.Evaluar(h, formatos.ObtenerORechazar(h.Formato)));
         await db.SaveChangesAsync(ct);
 
-        if (rutaAnterior is not null) await supabase.Eliminar([rutaAnterior], ct);
+        if (rutaAnterior is not null) await almacen.Eliminar([rutaAnterior], ct);
         // Si el docente firma una historia ya finalizada, se archiva una nueva versión del PDF.
         if (h.Estado == EstadosHistoria.Completa) await pdf.Archivar(h, op.Id, ct);
 
@@ -93,7 +93,7 @@ public static class FirmasEndpoints
     }
 
     private static async Task<IResult> Borrar(Guid id, string firmante, OdontoDbContext db, OperadorActual actual,
-        CatalogoFormatos formatos, SupabaseCliente supabase, ServicioPdf pdf, CancellationToken ct)
+        CatalogoFormatos formatos, Almacen almacen, ServicioPdf pdf, CancellationToken ct)
     {
         var op = await actual.ObtenerAsync(ct);
         var h = await (await HistoriasEndpoints.Visibles(db, actual, ct)).FirstOrDefaultAsync(x => x.Id == id, ct);
@@ -107,7 +107,7 @@ public static class FirmasEndpoints
             db.Firmas.Remove(firma);
             h.Avance = Progreso.Avance(HistoriasEndpoints.Evaluar(h, formatos.ObtenerORechazar(h.Formato)));
             await db.SaveChangesAsync(ct);
-            await supabase.Eliminar([firma.Ruta], ct);
+            await almacen.Eliminar([firma.Ruta], ct);
             if (h.Estado == EstadosHistoria.Completa) await pdf.Archivar(h, op.Id, ct);
         }
         return Results.Ok(HistoriasEndpoints.Detalle(h, formatos.ObtenerORechazar(h.Formato)));
