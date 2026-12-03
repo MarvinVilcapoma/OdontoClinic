@@ -24,11 +24,23 @@ function enmascarar(t: string): string {
   template: `
     <div class="relative">
       <input type="text" inputmode="numeric" autocomplete="off" placeholder="hh:mm" maxlength="5"
-             class="entrada pr-20 tabular-nums" [class.py-2!]="compacto()" [class.text-sm!]="compacto()"
+             class="entrada tabular-nums" [class.pr-20]="!compacto()" [class.pr-10!]="compacto()" [class.pl-3!]="compacto()"
+             [class.py-2!]="compacto()" [class.text-sm!]="compacto()"
              [value]="texto()" [disabled]="disabled()" [attr.aria-label]="etiqueta() || null" [attr.aria-invalid]="invalida() || null"
              (input)="escribir($any($event.target))" (blur)="salir()" />
-      <button type="button" class="absolute inset-y-1 right-1 cursor-pointer rounded-lg px-2.5 text-xs font-semibold text-marca hover:bg-marca-suave disabled:cursor-default disabled:opacity-50"
-              [disabled]="disabled()" (click)="ahora()">Ahora</button>
+      @if (compacto()) {
+        <!-- En tablas no cabe el texto: reloj que pone la hora actual. -->
+        <button type="button" class="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-[10px] text-gris hover:text-marca disabled:cursor-default disabled:opacity-50"
+                title="Poner la hora actual" [attr.aria-label]="'Poner la hora actual' + (etiqueta() ? ': ' + etiqueta() : '')"
+                [disabled]="disabled()" (click)="ahora()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+          </svg>
+        </button>
+      } @else {
+        <button type="button" class="absolute inset-y-1 right-1 cursor-pointer rounded-lg px-2.5 text-xs font-semibold text-marca hover:bg-marca-suave disabled:cursor-default disabled:opacity-50"
+                [disabled]="disabled()" (click)="ahora()">Ahora</button>
+      }
     </div>
     @if (invalida()) {
       <span class="mt-1 block text-xs font-normal text-error">Hora no válida. Usa hh:mm (24 h).</span>
@@ -39,6 +51,7 @@ export class Hora {
   readonly valor = model<string>('');
   readonly disabled = input(false);
   readonly etiqueta = input('');
+  /** Versión para tablas: más baja y con ícono en vez de "Ahora". */
   readonly compacto = input(false, { transform: booleanAttribute });
 
   protected readonly texto = signal('');

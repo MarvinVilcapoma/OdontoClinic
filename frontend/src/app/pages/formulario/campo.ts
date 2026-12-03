@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import { Campo as DefCampo } from '../../core/modelos';
 import { Fecha } from '../../shared/fecha';
 import { Hora } from '../../shared/hora';
@@ -11,7 +11,7 @@ type Fila = Record<string, string>;
   selector: 'app-campo',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Icono, Fecha, Hora],
-  host: { '[class.col-span-full]': 'anchoCompleto()' },
+  host: { class: 'block min-w-0', '[class.col-span-full]': 'anchoCompleto()' },
   template: `
     @let c = campo();
     @switch (c.tipo) {
@@ -59,11 +59,12 @@ type Fila = Record<string, string>;
       @case ('tabla') {
         <div class="flex flex-col gap-2">
           <span class="text-[13px] font-medium text-tinta-3">{{ c.label }}</span>
-          <!-- Celular: una tarjeta por fila -->
-          <div class="flex flex-col gap-2 sm:hidden">
+          @if (enTarjetas()) {
+          <!-- Poco espacio (celular o laptop con paneles abiertos): una tarjeta por fila -->
+          <div class="flex flex-col gap-2">
             @for (fila of filas(); track $index; let i = $index) {
-              <div class="flex flex-col gap-2 rounded-lg border border-borde p-3">
-                <div class="flex items-center justify-between">
+              <div class="grid gap-2 rounded-lg border border-borde p-3" [class.grid-cols-2]="dosColumnas()">
+                <div class="col-span-full flex items-center justify-between">
                   <span class="text-xs font-semibold text-gris">{{ rotulo(i) }}</span>
                   @if (!soloLectura() && !fijas()) {
                     <button type="button" class="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-gris hover:text-error"
@@ -73,7 +74,7 @@ type Fila = Record<string, string>;
                   }
                 </div>
                 @for (col of c.columnas; track col.id) {
-                  <label class="etiqueta">{{ col.label }}
+                  <label class="etiqueta" [class.col-span-full]="col.ancho >= 2">{{ col.label }}
                     @switch (col.tipo) {
                       @case ('fecha') { <app-fecha [valor]="fila[col.id] ?? ''" [disabled]="soloLectura()" (valorChange)="editarFila(i, col.id, $event)" /> }
                       @case ('hora') { <app-hora [valor]="fila[col.id] ?? ''" [disabled]="soloLectura()" (valorChange)="editarFila(i, col.id, $event)" /> }
@@ -89,9 +90,9 @@ type Fila = Record<string, string>;
               <p class="rounded-lg border border-borde px-3 py-4 text-center text-[13px] text-gris-2">Sin registros todavía.</p>
             }
           </div>
-          <!-- Tablet y laptop: tabla -->
-          <div class="hidden overflow-x-auto rounded-lg border border-borde sm:block">
-            <table class="w-full min-w-[520px] border-collapse text-sm">
+          } @else {
+          <div class="relative overflow-x-auto rounded-lg border border-borde">
+            <table class="w-full border-collapse text-sm">
               <thead class="bg-fondo text-left text-xs text-gris">
                 <tr>
                   <th class="px-2 py-2 font-semibold" [class.w-10]="!fijas()">{{ fijas() ? '' : 'N°' }}</th>
@@ -107,6 +108,7 @@ type Fila = Record<string, string>;
                     <td class="px-2 py-1.5 tabular-nums text-gris" [class.whitespace-nowrap]="fijas()">{{ fijas() ? c.filas![i] : i + 1 }}</td>
                     @for (col of c.columnas; track col.id) {
                       <td class="px-1 py-1.5">
+                        <div [style.min-width.px]="anchoMinimo(col.tipo, col.ancho)">
                         @switch (col.tipo) {
                           @case ('fecha') {
                             <app-fecha compacto [valor]="fila[col.id] ?? ''" [etiqueta]="col.label + ' ' + (i + 1)" [disabled]="soloLectura()"
@@ -122,6 +124,7 @@ type Fila = Record<string, string>;
                                    (input)="editarFila(i, col.id, $any($event.target).value)" />
                           }
                         }
+                        </div>
                       </td>
                     }
                     <td class="px-1 text-center">
@@ -141,6 +144,7 @@ type Fila = Record<string, string>;
               </tbody>
             </table>
           </div>
+          }
           @if (!soloLectura() && !fijas()) {
             @if (lleno()) {
               <p class="text-[13px] text-gris">El formato en papel tiene {{ c.maxFilas }} renglones para esta tabla; ya están todos.</p>
@@ -182,6 +186,25 @@ export class Campo {
   readonly soloLectura = input(false);
   readonly cambio = output<unknown>();
 
+  /** Ancho real del campo: depende del menú y de la vista del PDF, no solo de la pantalla. */
+  private readonly anchoDisponible = signal(0);
+  private readonly anchoTabla = computed(() =>
+    this.campo().columnas.reduce((s, c) => s + this.anchoMinimo(c.tipo, c.ancho) + 8, this.fijas() ? 150 : 90));
+  protected readonly enTarjetas = computed(() => this.anchoDisponible() < this.anchoTabla());
+  protected readonly dosColumnas = computed(() => this.anchoDisponible() >= 360);
+
+  constructor() {
+    const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destruir = inject(DestroyRef);
+    afterNextRender(() => {
+      if (this.campo().tipo !== 'tabla') return;
+      this.anchoDisponible.set(el.clientWidth);
+      const obs = new ResizeObserver(() => this.anchoDisponible.set(el.clientWidth));
+      obs.observe(el);
+      destruir.onDestroy(() => obs.disconnect());
+    });
+  }
+
   /** Hoy en ISO: una fecha de nacimiento no puede ser futura. */
   protected readonly hoy = new Date().toLocaleDateString('en-CA');
 
@@ -217,6 +240,13 @@ export class Campo {
 
   protected anchoColumna(ancho: number): number {
     return Math.round((90 * (ancho || 1)) / this.anchoTotal());
+  }
+
+  /** Para que la fecha y la hora siempre se lean completas. */
+  protected anchoMinimo(tipo: string, ancho: number): number {
+    if (tipo === 'fecha') return 144;
+    if (tipo === 'hora') return 108;
+    return (ancho || 1) >= 2 ? 150 : 64;
   }
 
   protected tipoInput(tipo: string): string {
